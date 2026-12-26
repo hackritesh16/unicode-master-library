@@ -373,9 +373,13 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
   }
 
   Future<void> _version() async {
-    final versions = await ref.read(ageVersionsProvider.future).catchError(
-          (Object _) => <String>[],
-        );
+    var versions = <String>[];
+    try {
+      final library = await ref.read(unicodeLibraryRepositoryProvider.future);
+      versions = await library.availableAgeVersions();
+    } catch (_) {
+      _toast('Unicode data is needed for the version filter');
+    }
     if (!mounted) return;
     final chosen = await _choose<String>('Show characters up to', [
       ('Latest (all)', ''),

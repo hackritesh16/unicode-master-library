@@ -12,7 +12,7 @@ class HomeScreen extends StatelessWidget {
     const actions = <({String title, String subtitle, IconData icon, String route})>[
       (title: 'Unicode Explorer', subtitle: 'Find any character', icon: Icons.search_rounded, route: '/explorer'),
       (title: 'Name Studio', subtitle: 'Style your name', icon: Icons.auto_awesome_rounded, route: '/studio'),
-      (title: 'Decorative Composer', subtitle: 'Build decorated text', icon: Icons.edit_rounded, route: '/composer'),
+      (title: 'Classic Pad', subtitle: 'Type any Unicode character', icon: Icons.edit_rounded, route: '/composer'),
       (title: 'Emoji & Symbols', subtitle: 'Browse and copy symbols', icon: Icons.emoji_emotions_outlined, route: '/symbols'),
       (title: 'Combining Marks Lab', subtitle: 'Experiment with marks', icon: Icons.science_outlined, route: '/combining'),
     ];
