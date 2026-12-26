@@ -18,8 +18,8 @@ Estimated completion of the whole master prompt: about 35 to 40 percent. This is
 | 3 | Style engine | PARTIAL | Grapheme splitting, combining-mark catalog with render-risk flags, sequence-problem checks and 23 font-style transforms are on `main` (from PR #1, in `lib/core/text_design/`). Per-letter mark stacks, line spans, mirror mode and presets (P3.2 to P3.5, P3.9) not verified as complete. |
 | 4 | Style Studio UI | PARTIAL | A basic Combining Lab screen exists. No category palette, per-letter stacks, line spans or presets. |
 | 5 | Name Generator | PARTIAL | PR #1 merged: 15 themes, 23 font styles, mixed fonts, marks, emoji pairs, frames, uniqueness, rewritten Name Studio screen, with tests (green in CI #168). The UI screen (+640 lines) was not read line by line. Not device-tested. |
-| 6 | Classic Pad core | MISSING | No character grid, tabs, Detail view, undo and redo, or sessions. |
-| 7 | Classic Pad advanced | MISSING | Nothing exists. |
+| 6 | Classic Pad core | PARTIAL | PR #4 (branch `claude/classic-pad`), CI run #177 green: editor, button row, Recent/List/Find/Input/Emoji/Favorite tabs, detail view, undo/redo, sessions. Open: font selector, pinch gesture, FINISH button. Not device-tested; not merged. |
+| 7 | Classic Pad advanced | PARTIAL | PR #4: Input tab, converter, Unicode version filter, some pad options, clipboard export/import. Open: Unihan, RSIndex, font manager, tab management, tutorial, remaining settings. |
 | 8 | Emoji library and Explorer polish | PARTIAL | Explorer and a basic Emoji & Symbols screen exist. Emoji sequences are imported; full imported emoji browsing remains open. |
 | 9 | Library, history, export, share | PARTIAL | Library storage with favorite edit/duplicate/toggle, TXT/JSON export formats and share service are on `main` (from PR #1, tested). No Library UI for export/import with merge yet; not verified end to end. |
 | 10 | Android integration | MISSING | Nothing exists. |
