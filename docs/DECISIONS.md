@@ -16,3 +16,4 @@ Short dated record of decisions that affect implementation. Add a new entry inst
 
 - The fourth tab is now Pad and opens Classic Pad. The old Composer is reachable from its menu ("Decorative frames"). The Classic Pad / Style Studio switch from MASTER_PROMPT B2 is still to be built.
 - Export and import use the clipboard for now.
+- CI pins Flutter 3.47.9. Stable 3.50 deprecates `package:flutter/material.dart`, which fails `flutter analyze`. Migrating to `material_ui` is a separate task.
