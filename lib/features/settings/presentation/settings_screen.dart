@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../providers/app_settings_provider.dart';
 import '../../../providers/unicode_db_provider.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
-String _statusLine(UnicodeDbState s) {
+String _statusLine(UnicodeDbState s, AppStrings strings) {
   switch (s.status) {
     case UnicodeDbStatus.checking:
-      return 'Checking installed data...';
+      return strings.dbChecking;
     case UnicodeDbStatus.notInstalled:
-      return 'Not installed. Download the official Unicode data once; '
-          'after that the app works offline.';
+      return strings.dbNotInstalled;
     case UnicodeDbStatus.installing:
       return s.stage;
     case UnicodeDbStatus.ready:
-      return 'Unicode ${s.installedVersion} installed '
-          '(${s.characterCount} explicit characters).';
+      return strings.dbReady(s.installedVersion ?? '', s.characterCount);
     case UnicodeDbStatus.failed:
-      return 'Unicode data is not available.';
+      return strings.dbFailed;
   }
 }
 
@@ -29,7 +29,12 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(unicodeDbControllerProvider);
     final controller = ref.read(unicodeDbControllerProvider.notifier);
+    final appSettings = ref.watch(appSettingsProvider);
+    final appSettingsController = ref.read(appSettingsProvider.notifier);
+    final strings = ref.watch(appStringsProvider);
     final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+    final secondaryText = colorScheme.onSurface.withValues(alpha: 0.7);
 
     final canInstall = state.installedVersion == null &&
         (state.status == UnicodeDbStatus.notInstalled ||
@@ -39,26 +44,92 @@ class SettingsScreen extends ConsumerWidget {
         state.latestVersion != state.installedVersion;
 
     return Scaffold(
-      appBar: const GlassAppBar(title: Text('Settings')),
+      appBar: GlassAppBar(title: Text(strings.settingsTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          110,
+        ),
         children: [
-          Container(
+          GlassSurface(
             padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-              border: Border.all(color: AppColors.outline),
-            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Unicode database', style: textTheme.titleMedium),
+                Text(strings.appearanceSection, style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.sm),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<ThemeMode>(
+                    segments: [
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        label: Text(strings.themeDark),
+                        icon: const Icon(Icons.dark_mode_outlined),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        label: Text(strings.themeLight),
+                        icon: const Icon(Icons.light_mode_outlined),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        label: Text(strings.themeSystem),
+                        icon: const Icon(Icons.brightness_auto_outlined),
+                      ),
+                    ],
+                    selected: {appSettings.themeMode},
+                    onSelectionChanged: (selection) =>
+                        appSettingsController.setThemeMode(selection.first),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          GlassSurface(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(strings.languageSection, style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.sm),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<String>(
+                    segments: [
+                      ButtonSegment(
+                        value: 'en',
+                        label: Text(strings.languageEnglish),
+                        icon: const Icon(Icons.translate_rounded),
+                      ),
+                      ButtonSegment(
+                        value: 'hi',
+                        label: Text(strings.languageHindi),
+                        icon: const Icon(Icons.language_rounded),
+                      ),
+                    ],
+                    selected: {appSettings.localeCode},
+                    onSelectionChanged: (selection) =>
+                        appSettingsController.setLocaleCode(selection.first),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          GlassSurface(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(strings.unicodeDbSection, style: textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  _statusLine(state),
-                  style: textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.textSecondary),
+                  _statusLine(state, strings),
+                  style: textTheme.bodyMedium?.copyWith(color: secondaryText),
                 ),
                 if (state.status == UnicodeDbStatus.installing) ...[
                   const SizedBox(height: AppSpacing.md),
@@ -68,8 +139,8 @@ class SettingsScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     state.error!,
-                    style: textTheme.bodySmall
-                        ?.copyWith(color: AppColors.error),
+                    style:
+                        textTheme.bodySmall?.copyWith(color: colorScheme.error),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
@@ -80,17 +151,17 @@ class SettingsScreen extends ConsumerWidget {
                     if (canInstall)
                       FilledButton(
                         onPressed: controller.install,
-                        child: const Text('Download Unicode data'),
+                        child: Text(strings.downloadData),
                       ),
                     if (state.status == UnicodeDbStatus.ready)
                       OutlinedButton(
                         onPressed: controller.checkForUpdate,
-                        child: const Text('Check for updates'),
+                        child: Text(strings.checkUpdates),
                       ),
                     if (updateAvailable)
                       FilledButton(
                         onPressed: controller.install,
-                        child: Text('Update to ${state.latestVersion}'),
+                        child: Text(strings.updateTo(state.latestVersion!)),
                       ),
                   ],
                 ),
@@ -98,10 +169,24 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
+          GlassSurface(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(strings.offlinePrivacyTitle, style: textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  strings.offlinePrivacyBody,
+                  style: textTheme.bodySmall?.copyWith(color: secondaryText),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            'Unicode data: \u00a9 Unicode, Inc., distributed under the Unicode '
-            'License. Source: unicode.org/Public/UCD/latest.',
-            style: textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+            strings.unicodeAttribution,
+            style: textTheme.bodySmall?.copyWith(color: secondaryText),
           ),
         ],
       ),

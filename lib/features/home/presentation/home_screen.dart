@@ -1,24 +1,88 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../providers/app_settings_provider.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    const actions = <({String title, String subtitle, IconData icon, String route})>[
-      (title: 'Unicode Explorer', subtitle: 'Find any character', icon: Icons.search_rounded, route: '/explorer'),
-      (title: 'Name Studio', subtitle: 'Style your name', icon: Icons.auto_awesome_rounded, route: '/studio'),
-      (title: 'Classic Pad', subtitle: 'Type any Unicode character', icon: Icons.edit_rounded, route: '/composer'),
-      (title: 'Emoji & Symbols', subtitle: 'Browse and copy symbols', icon: Icons.emoji_emotions_outlined, route: '/symbols'),
-      (title: 'Combining Marks Lab', subtitle: 'Experiment with marks', icon: Icons.science_outlined, route: '/combining'),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(appStringsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colorScheme = Theme.of(context).colorScheme;
+    final secondaryText = colorScheme.onSurface.withValues(alpha: 0.7);
+
+    final actions = <({
+      String title,
+      String subtitle,
+      IconData icon,
+      String route,
+      bool push,
+    })>[
+      (
+        title: strings.cardExplorerTitle,
+        subtitle: strings.cardExplorerSubtitle,
+        icon: Icons.search_rounded,
+        route: '/explorer',
+        push: false,
+      ),
+      (
+        title: strings.cardBlocksTitle,
+        subtitle: strings.cardBlocksSubtitle,
+        icon: Icons.grid_view_rounded,
+        route: '/blocks',
+        push: true,
+      ),
+      (
+        title: strings.cardStudioTitle,
+        subtitle: strings.cardStudioSubtitle,
+        icon: Icons.auto_awesome_rounded,
+        route: '/studio',
+        push: false,
+      ),
+      (
+        title: strings.cardPadTitle,
+        subtitle: strings.cardPadSubtitle,
+        icon: Icons.edit_rounded,
+        route: '/composer',
+        push: false,
+      ),
+      (
+        title: strings.cardFramesTitle,
+        subtitle: strings.cardFramesSubtitle,
+        icon: Icons.style_outlined,
+        route: '/frames',
+        push: true,
+      ),
+      (
+        title: strings.cardSymbolsTitle,
+        subtitle: strings.cardSymbolsSubtitle,
+        icon: Icons.emoji_emotions_outlined,
+        route: '/symbols',
+        push: true,
+      ),
+      (
+        title: strings.cardCollectionsTitle,
+        subtitle: strings.cardCollectionsSubtitle,
+        icon: Icons.collections_bookmark_outlined,
+        route: '/collections',
+        push: true,
+      ),
+      (
+        title: strings.cardCombiningTitle,
+        subtitle: strings.cardCombiningSubtitle,
+        icon: Icons.science_outlined,
+        route: '/combining',
+        push: true,
+      ),
     ];
 
     return Scaffold(
-      appBar: const GlassAppBar(title: Text('Unicode Master Library')),
+      appBar: GlassAppBar(title: Text(strings.appTitle)),
       body: ListView(
         // Extra bottom padding keeps the last card clear of the floating
         // glass navigation bar.
@@ -28,45 +92,71 @@ class HomeScreen extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             radius: 24,
             blurSigma: 26,
-            tint: AppColors.primary.withValues(alpha: 0.38),
+            tint: AppColors.primary.withValues(alpha: isDark ? 0.38 : 0.85),
             borderColor: const Color(0x73FFFFFF),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.text_fields_rounded, color: Colors.white, size: 30),
-                SizedBox(height: 14),
-                Text('Explore. Create. Express.',
-                    style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800)),
-                SizedBox(height: 6),
-                Text('Your offline workspace for Unicode characters and creative text.',
-                    style: TextStyle(color: Colors.white70)),
+                const Icon(
+                  Icons.text_fields_rounded,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  strings.heroTitle,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 23,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  strings.heroSubtitle,
+                  style: const TextStyle(color: Colors.white70),
+                ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-          Text('QUICK ACCESS',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AppColors.textSecondary,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w700,
-                  )),
-          const SizedBox(height: 10),
-          ...actions.map((action) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: GlassSurface(
-                  padding: EdgeInsets.zero,
-                  child: ListTile(
-                    onTap: () => context.go(action.route),
-                    leading: CircleAvatar(
-                      backgroundColor: const Color(0x33FFFFFF),
-                      child: Icon(action.icon, color: Colors.white),
-                    ),
-                    title: Text(action.title),
-                    subtitle: Text(action.subtitle),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                  ),
+          Text(
+            strings.quickAccess,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: secondaryText,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
                 ),
-              )),
+          ),
+          const SizedBox(height: 10),
+          ...actions.map(
+            (action) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: GlassSurface(
+                padding: EdgeInsets.zero,
+                child: ListTile(
+                  onTap: () => action.push
+                      ? context.push(action.route)
+                      : context.go(action.route),
+                  leading: CircleAvatar(
+                    backgroundColor: isDark
+                        ? const Color(0x33FFFFFF)
+                        : colorScheme.primary.withValues(alpha: 0.14),
+                    child: Icon(
+                      action.icon,
+                      color: isDark ? Colors.white : colorScheme.primary,
+                    ),
+                  ),
+                  title: Text(action.title),
+                  subtitle: Text(
+                    action.subtitle,
+                    style: TextStyle(color: secondaryText),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
