@@ -23,6 +23,23 @@ abstract final class AppColors {
   );
 }
 
+/// Design tokens for the light Material 3 theme.
+abstract final class AppLightColors {
+  static const background = Color(0xFFF3F5FC);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceHigh = Color(0xFFE8ECF7);
+  static const outline = Color(0xFFD5DCEF);
+
+  static const primary = Color(0xFF7C3AED); // vibrant purple
+  static const secondary = Color(0xFF2563EB); // crisp blue
+
+  static const textPrimary = Color(0xFF141628);
+  static const textSecondary = Color(0xFF555B73);
+
+  static const error = Color(0xFFDC2626);
+  static const success = Color(0xFF16A34A);
+}
+
 /// Spacing and radius scale.
 abstract final class AppSpacing {
   static const double xs = 4;

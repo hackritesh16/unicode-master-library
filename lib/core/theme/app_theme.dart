@@ -55,3 +55,55 @@ ThemeData buildAppTheme() {
     dividerColor: AppColors.outline,
   );
 }
+
+/// Builds the app-wide light Material 3 theme paired with the light glass
+/// ambient backdrop in `GlassBackground`.
+ThemeData buildLightTheme() {
+  const scheme = ColorScheme.light(
+    primary: AppLightColors.primary,
+    onPrimary: Colors.white,
+    secondary: AppLightColors.secondary,
+    onSecondary: Colors.white,
+    surface: AppLightColors.surface,
+    onSurface: AppLightColors.textPrimary,
+    outline: AppLightColors.outline,
+    error: AppLightColors.error,
+  );
+
+  final base = ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.light,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: Colors.transparent,
+  );
+
+  return base.copyWith(
+    textTheme: base.textTheme.apply(
+      bodyColor: AppLightColors.textPrimary,
+      displayColor: AppLightColors.textPrimary,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Colors.transparent,
+      foregroundColor: AppLightColors.textPrimary,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleTextStyle: TextStyle(
+        color: AppLightColors.textPrimary,
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: Colors.transparent,
+      indicatorColor: Color(0x337C3AED),
+      height: 68,
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppLightColors.textPrimary,
+      contentTextStyle: TextStyle(color: Colors.white),
+    ),
+    dividerColor: AppLightColors.outline,
+  );
+}

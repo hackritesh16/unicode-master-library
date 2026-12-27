@@ -5,11 +5,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
-/// App-wide ambient background: a deep gradient with soft coloured light
-/// orbs. A glass surface only looks like glass when there is something
-/// colourful behind it to blur, so this sits under every screen (see
-/// `MaterialApp.builder` in main.dart). It is static (no animation) and
-/// isolated in a [RepaintBoundary] so scrolling never repaints it.
+/// App-wide ambient background: a deep (dark) or airy pastel (light) gradient
+/// with soft coloured light orbs. A glass surface only looks like glass when
+/// there is something colourful behind it to blur, so this sits under every
+/// screen (see `MaterialApp.builder` in main.dart). It is static (no
+/// animation) and isolated in a [RepaintBoundary] so scrolling never repaints
+/// it.
 class GlassBackground extends StatelessWidget {
   const GlassBackground({required this.child, super.key});
 
@@ -17,10 +18,11 @@ class GlassBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       fit: StackFit.expand,
       children: [
-        const RepaintBoundary(child: _AmbientBackdrop()),
+        RepaintBoundary(child: _AmbientBackdrop(isDark: isDark)),
         child,
       ],
     );
@@ -28,11 +30,16 @@ class GlassBackground extends StatelessWidget {
 }
 
 class _AmbientBackdrop extends StatelessWidget {
-  const _AmbientBackdrop();
+  const _AmbientBackdrop({required this.isDark});
+
+  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
-    return const Stack(
+    final gradientColors = isDark
+        ? const [Color(0xFF0F0B24), Color(0xFF07070D)]
+        : const [Color(0xFFEEF2FF), Color(0xFFF8FAFC)];
+    return Stack(
       fit: StackFit.expand,
       children: [
         DecoratedBox(
@@ -40,27 +47,27 @@ class _AmbientBackdrop extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF0F0B24), Color(0xFF07070D)],
+              colors: gradientColors,
             ),
           ),
         ),
         _GlowOrb(
-          alignment: Alignment(-1.1, -0.85),
+          alignment: const Alignment(-1.1, -0.85),
           size: 480,
-          color: Color(0xFF7C3AED),
-          opacity: 0.60,
+          color: const Color(0xFF7C3AED),
+          opacity: isDark ? 0.60 : 0.16,
         ),
         _GlowOrb(
-          alignment: Alignment(1.25, -0.15),
+          alignment: const Alignment(1.25, -0.15),
           size: 440,
-          color: Color(0xFF2563EB),
-          opacity: 0.50,
+          color: const Color(0xFF2563EB),
+          opacity: isDark ? 0.50 : 0.14,
         ),
         _GlowOrb(
-          alignment: Alignment(-0.7, 1.15),
+          alignment: const Alignment(-0.7, 1.15),
           size: 500,
-          color: Color(0xFFDB2777),
-          opacity: 0.30,
+          color: const Color(0xFFDB2777),
+          opacity: isDark ? 0.30 : 0.10,
         ),
       ],
     );
@@ -105,7 +112,7 @@ class _GlowOrb extends StatelessWidget {
   }
 }
 
-/// Frosted-glass surface.
+/// Frosted-glass surface that adapts automatically to dark and light themes.
 ///
 /// Layers, bottom to top: backdrop blur of whatever is behind it, a diagonal
 /// tint gradient (lighter at the top-left like light hitting glass), a soft
@@ -122,8 +129,8 @@ class GlassSurface extends StatelessWidget {
     this.radius = 18,
     this.blurEnabled = true,
     this.blurSigma = 24,
-    this.tint = const Color(0x591B1B2E),
-    this.borderColor = const Color(0x40FFFFFF),
+    this.tint,
+    this.borderColor,
   });
 
   final Widget child;
@@ -131,11 +138,20 @@ class GlassSurface extends StatelessWidget {
   final double radius;
   final bool blurEnabled;
   final double blurSigma;
-  final Color tint;
-  final Color borderColor;
+  final Color? tint;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final resolvedTint = tint ??
+        (isDark ? const Color(0x591B1B2E) : const Color(0xB8FFFFFF));
+    final resolvedBorder = borderColor ??
+        (isDark ? const Color(0x40FFFFFF) : const Color(0x88CBD5E1));
+    final highlightOverlay =
+        isDark ? const Color(0x2EFFFFFF) : const Color(0x4DFFFFFF);
+    final sheenTop =
+        isDark ? const Color(0x1FFFFFFF) : const Color(0x3DFFFFFF);
     final shape = BorderRadius.circular(radius);
 
     Widget glass = DecoratedBox(
@@ -144,22 +160,22 @@ class GlassSurface extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.alphaBlend(const Color(0x2EFFFFFF), tint),
-            tint,
+            Color.alphaBlend(highlightOverlay, resolvedTint),
+            resolvedTint,
           ],
         ),
       ),
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.center,
-                    colors: [Color(0x1FFFFFFF), Color(0x00FFFFFF)],
+                    colors: [sheenTop, const Color(0x00FFFFFF)],
                   ),
                 ),
               ),
@@ -183,7 +199,8 @@ class GlassSurface extends StatelessWidget {
     return ClipRRect(
       borderRadius: shape,
       child: CustomPaint(
-        foregroundPainter: _GlassRimPainter(radius: radius, color: borderColor),
+        foregroundPainter:
+            _GlassRimPainter(radius: radius, color: resolvedBorder),
         child: glass,
       ),
     );
@@ -241,12 +258,13 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GlassSurface(
       padding: EdgeInsets.zero,
       radius: 0,
       blurEnabled: blurEnabled,
-      tint: const Color(0x660B0B18),
-      borderColor: Colors.white10,
+      tint: isDark ? const Color(0x660B0B18) : const Color(0xCCF8FAFC),
+      borderColor: isDark ? Colors.white10 : const Color(0x66CBD5E1),
       child: AppBar(
         title: title,
         actions: actions,
@@ -275,17 +293,25 @@ class GlassButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final enabled = onPressed != null;
+    final baseTint = filled
+        ? AppColors.primary.withValues(alpha: isDark ? 0.42 : 0.85)
+        : (isDark ? const Color(0x33FFFFFF) : const Color(0xA6FFFFFF));
+    final border = filled
+        ? const Color(0x66FFFFFF)
+        : (isDark ? const Color(0x40FFFFFF) : const Color(0x88CBD5E1));
+    final foreground = filled
+        ? Colors.white
+        : (isDark ? AppColors.textPrimary : AppLightColors.textPrimary);
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: GlassSurface(
         padding: EdgeInsets.zero,
         radius: 14,
         blurSigma: 16,
-        tint: filled
-            ? AppColors.primary.withValues(alpha: 0.42)
-            : const Color(0x33FFFFFF),
-        borderColor: filled ? const Color(0x66FFFFFF) : const Color(0x40FFFFFF),
+        tint: baseTint,
+        borderColor: border,
         child: InkWell(
           onTap: onPressed,
           borderRadius: BorderRadius.circular(14),
@@ -296,12 +322,15 @@ class GlassButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 18),
+                  Icon(icon, size: 18, color: foreground),
                   const SizedBox(width: 8),
                 ],
                 Text(
                   label,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: foreground,
+                  ),
                 ),
               ],
             ),
