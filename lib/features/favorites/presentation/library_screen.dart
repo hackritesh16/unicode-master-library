@@ -1,29 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/l10n/app_strings.dart';
+import '../../../providers/app_settings_provider.dart';
 import '../../../services/library_storage_service.dart';
+import '../../../services/share_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
-class LibraryScreen extends StatefulWidget {
+class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
 
   @override
-  State<LibraryScreen> createState() => _LibraryScreenState();
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _LibraryScreenState extends State<LibraryScreen> {
+class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  final _searchController = TextEditingController();
   LibraryStorageService? _storage;
   List<LibraryEntry> _favorites = const [];
   List<LibraryEntry> _history = const [];
   bool _loading = true;
   int _tab = 0;
+  String _query = '';
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -47,6 +59,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
     });
   }
 
+  List<LibraryEntry> _filter(List<LibraryEntry> items) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return items;
+    return items
+        .where((e) =>
+            e.title.toLowerCase().contains(q) ||
+            e.content.toLowerCase().contains(q))
+        .toList();
+  }
+
   Future<void> _remove(LibraryEntry entry) async {
     final storage = _storage;
     if (storage == null) return;
@@ -63,29 +85,67 @@ class _LibraryScreenState extends State<LibraryScreen> {
     await _refresh();
   }
 
-  Future<void> _copy(LibraryEntry entry) async {
+  Future<void> _copy(LibraryEntry entry, AppStrings strings) async {
     await Clipboard.setData(ClipboardData(text: entry.content));
     await _storage?.addHistory(
       kind: entry.kind,
       title: entry.title,
       content: entry.content,
     );
+    await _refresh();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Copied from Library')),
+      SnackBar(content: Text(strings.copiedFromLibrary)),
     );
+  }
+
+  Future<void> _share(LibraryEntry entry) async {
+    await ShareService.shareText(entry.content, subject: entry.title);
+  }
+
+  Future<void> _editFavorite(LibraryEntry entry, AppStrings strings) async {
+    final result = await showDialog<({String title, String content})>(
+      context: context,
+      builder: (_) => _EditFavoriteDialog(
+        initialTitle: entry.title,
+        initialContent: entry.content,
+        strings: strings,
+      ),
+    );
+    if (result == null || _storage == null || result.title.isEmpty) return;
+    await _storage!.updateFavorite(
+      entry.id,
+      title: result.title,
+      content: result.content,
+    );
+    await _refresh();
+  }
+
+  Future<void> _duplicateFavorite(LibraryEntry entry) async {
+    await _storage?.duplicateFavorite(entry.id);
+    await _refresh();
   }
 
   @override
   Widget build(BuildContext context) {
-    final entries = _tab == 0 ? _favorites : _history;
+    final strings = ref.watch(appStringsProvider);
+    final colorScheme = Theme.of(context).colorScheme;
+    final secondaryText = colorScheme.onSurface.withValues(alpha: 0.7);
+    final source = _tab == 0 ? _favorites : _history;
+    final entries = _filter(source);
+
     return Scaffold(
       appBar: GlassAppBar(
-        title: const Text('My Library'),
+        title: Text(strings.libraryTitle),
         actions: [
+          IconButton(
+            tooltip: strings.openCollections,
+            onPressed: () => context.push('/collections'),
+            icon: const Icon(Icons.collections_bookmark_outlined),
+          ),
           if (_tab == 1 && _history.isNotEmpty)
             IconButton(
-              tooltip: 'Clear history',
+              tooltip: strings.clearHistory,
               onPressed: _clearHistory,
               icon: const Icon(Icons.delete_sweep_outlined),
             ),
@@ -96,18 +156,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
           : Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: SegmentedButton<int>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: 0,
-                        label: Text('Favorites'),
-                        icon: Icon(Icons.bookmark_rounded),
+                        label: Text(strings.tabFavorites),
+                        icon: const Icon(Icons.bookmark_rounded),
                       ),
                       ButtonSegment(
                         value: 1,
-                        label: Text('History'),
-                        icon: Icon(Icons.history_rounded),
+                        label: Text(strings.tabHistory),
+                        icon: const Icon(Icons.history_rounded),
                       ),
                     ],
                     selected: {_tab},
@@ -115,44 +175,93 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         setState(() => _tab = selection.first),
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: TextField(
+                    key: const Key('library-search-field'),
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => _query = value),
+                    decoration: InputDecoration(
+                      hintText: strings.searchLibraryHint,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: strings.clearSearch,
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _query = '');
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                    ),
+                  ),
+                ),
                 Expanded(
                   child: entries.isEmpty
-                      ? _EmptyLibrary(isHistory: _tab == 1)
+                      ? _EmptyLibrary(
+                          isHistory: _tab == 1,
+                          isFiltered: _query.trim().isNotEmpty,
+                          strings: strings,
+                        )
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
                           itemCount: entries.length,
                           separatorBuilder: (_, __) =>
                               const SizedBox(height: 8),
                           itemBuilder: (context, index) {
                             final entry = entries[index];
-                            return Card(
-                              color: AppColors.surface,
+                            return GlassSurface(
+                              padding: EdgeInsets.zero,
                               child: ListTile(
+                                onTap: () => _copy(entry, strings),
                                 title: Text(entry.title),
                                 subtitle: Text(
                                   entry.content,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(color: secondaryText),
                                 ),
                                 leading: Icon(
                                   entry.kind == 'symbol'
                                       ? Icons.emoji_emotions_outlined
                                       : Icons.text_fields_rounded,
-                                  color: AppColors.primary,
+                                  color: colorScheme.primary,
                                 ),
                                 trailing: PopupMenuButton<String>(
                                   onSelected: (action) {
-                                    if (action == 'copy') _copy(entry);
+                                    if (action == 'copy') _copy(entry, strings);
+                                    if (action == 'share') _share(entry);
+                                    if (action == 'edit') {
+                                      _editFavorite(entry, strings);
+                                    }
+                                    if (action == 'duplicate') {
+                                      _duplicateFavorite(entry);
+                                    }
                                     if (action == 'remove') _remove(entry);
                                   },
-                                  itemBuilder: (_) => const [
+                                  itemBuilder: (_) => [
                                     PopupMenuItem(
                                       value: 'copy',
-                                      child: Text('Copy'),
+                                      child: Text(strings.copy),
                                     ),
                                     PopupMenuItem(
+                                      value: 'share',
+                                      child: Text(strings.share),
+                                    ),
+                                    if (_tab == 0) ...[
+                                      PopupMenuItem(
+                                        value: 'edit',
+                                        child: Text(strings.edit),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 'duplicate',
+                                        child: Text(strings.duplicate),
+                                      ),
+                                    ],
+                                    PopupMenuItem(
                                       value: 'remove',
-                                      child: Text('Remove'),
+                                      child: Text(strings.remove),
                                     ),
                                   ],
                                 ),
@@ -167,38 +276,126 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 }
 
-class _EmptyLibrary extends StatelessWidget {
-  const _EmptyLibrary({required this.isHistory});
+class _EditFavoriteDialog extends StatefulWidget {
+  const _EditFavoriteDialog({
+    required this.initialTitle,
+    required this.initialContent,
+    required this.strings,
+  });
 
-  final bool isHistory;
+  final String initialTitle;
+  final String initialContent;
+  final AppStrings strings;
 
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isHistory ? Icons.history_rounded : Icons.bookmark_border_rounded,
-                size: 46,
-                color: AppColors.textSecondary,
-              ),
-              const SizedBox(height: 14),
-              Text(
-                isHistory ? 'No recent activity' : 'No favorites yet',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+  State<_EditFavoriteDialog> createState() => _EditFavoriteDialogState();
+}
+
+class _EditFavoriteDialogState extends State<_EditFavoriteDialog> {
+  late final TextEditingController _titleController =
+      TextEditingController(text: widget.initialTitle);
+  late final TextEditingController _contentController =
+      TextEditingController(text: widget.initialContent);
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _contentController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = widget.strings;
+    return AlertDialog(
+      title: Text(strings.editFavoriteTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            key: const Key('favorite-edit-title'),
+            controller: _titleController,
+            decoration: InputDecoration(labelText: strings.titleLabel),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            key: const Key('favorite-edit-content'),
+            controller: _contentController,
+            decoration: InputDecoration(labelText: strings.contentLabel),
+            maxLines: 3,
+            minLines: 1,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, (
+            title: _titleController.text.trim(),
+            content: _contentController.text,
+          )),
+          child: Text(strings.save),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyLibrary extends StatelessWidget {
+  const _EmptyLibrary({
+    required this.isHistory,
+    required this.isFiltered,
+    required this.strings,
+  });
+
+  final bool isHistory;
+  final bool isFiltered;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.68);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isFiltered
+                  ? Icons.search_off_rounded
+                  : isHistory
+                      ? Icons.history_rounded
+                      : Icons.bookmark_border_rounded,
+              size: 46,
+              color: secondary,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              isFiltered
+                  ? strings.noMatchingItems
+                  : isHistory
+                      ? strings.emptyHistoryTitle
+                      : strings.emptyFavoritesTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            if (!isFiltered) ...[
               const SizedBox(height: 6),
               Text(
                 isHistory
-                    ? 'Items you create or copy will appear here.'
-                    : 'Save symbols and decorated text to find them quickly.',
+                    ? strings.emptyHistorySubtitle
+                    : strings.emptyFavoritesSubtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: secondary),
               ),
             ],
-          ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
