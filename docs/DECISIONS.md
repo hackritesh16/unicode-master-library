@@ -11,3 +11,9 @@ Short dated record of decisions that affect implementation. Add a new entry inst
 - **License selection (superseded below):** Earlier entry said no LICENSE until the owner chooses one.
 - **License chosen: MIT.** The owner said any license is fine, so MIT (simple, permissive) was added as `LICENSE`. UnicodePad is Apache-2.0 and is used as a behavior reference only; no code is copied. Third-party data, code and fonts keep their own notices (see `SOURCES.md`). The owner can switch license later.
 - **Real-UCD check runs via `flutter test`:** `dart run tools/check_real_ucd.dart` failed in CI because the importer pulls Flutter-only packages (`dart:ui`). The manual workflow now runs `flutter test tool_test/real_ucd_test.dart`, which wraps the same script.
+
+## 2026-12-26: Classic Pad
+
+- The fourth tab is now Pad and opens Classic Pad. The old Composer is reachable from its menu ("Decorative frames"). The Classic Pad / Style Studio switch from MASTER_PROMPT B2 is still to be built.
+- Export and import use the clipboard for now.
+- CI pins Flutter 3.47.9. Stable 3.50 deprecates `package:flutter/material.dart`, which fails `flutter analyze`. Migrating to `material_ui` is a separate task.

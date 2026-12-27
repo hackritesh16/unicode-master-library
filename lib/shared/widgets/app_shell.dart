@@ -28,7 +28,7 @@ class AppShell extends StatelessWidget {
     NavigationDestination(
       icon: Icon(Icons.edit_outlined),
       selectedIcon: Icon(Icons.edit_rounded),
-      label: 'Composer',
+      label: 'Pad',
     ),
     NavigationDestination(
       icon: Icon(Icons.bookmarks_outlined),

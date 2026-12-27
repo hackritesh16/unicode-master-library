@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/classic_pad/presentation/classic_pad_screen.dart';
 import '../../features/composer/presentation/composer_screen.dart';
 import '../../features/combining/presentation/combining_lab_screen.dart';
 import '../../features/explorer/presentation/block_characters_screen.dart';
@@ -49,6 +50,10 @@ GoRouter createRouter() {
         path: '/style-palette',
         builder: (context, state) => const StylePaletteScreen(),
       ),
+      GoRoute(
+        path: '/frames',
+        builder: (context, state) => const ComposerScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
@@ -56,7 +61,7 @@ GoRouter createRouter() {
           _branch('/home', const HomeScreen()),
           _branch('/explorer', const ExplorerScreen()),
           _branch('/studio', const NameStudioScreen()),
-          _branch('/composer', const ComposerScreen()),
+          _branch('/composer', const ClassicPadScreen()),
           _branch('/library', const LibraryScreen()),
           _branch('/settings', const SettingsScreen()),
         ],
