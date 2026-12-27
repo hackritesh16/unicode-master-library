@@ -11,6 +11,7 @@ import '../../features/favorites/presentation/library_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/name_studio/presentation/name_studio_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/symbols/presentation/custom_collections_screen.dart';
 import '../../features/symbols/presentation/symbol_library_screen.dart';
 import '../../features/symbols/presentation/style_palette_screen.dart';
 import '../../shared/widgets/app_shell.dart';
@@ -49,6 +50,10 @@ GoRouter createRouter() {
       GoRoute(
         path: '/style-palette',
         builder: (context, state) => const StylePaletteScreen(),
+      ),
+      GoRoute(
+        path: '/collections',
+        builder: (context, state) => const CustomCollectionsScreen(),
       ),
       GoRoute(
         path: '/frames',

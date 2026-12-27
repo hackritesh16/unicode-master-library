@@ -100,6 +100,11 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
         title: const Text('Emoji & Symbols'),
         actions: [
           IconButton(
+            tooltip: 'Custom Collections',
+            onPressed: () => context.push('/collections'),
+            icon: const Icon(Icons.collections_bookmark_outlined),
+          ),
+          IconButton(
             tooltip: 'Open Style Palette',
             onPressed: () => context.push('/style-palette'),
             icon: const Icon(Icons.palette_outlined),
