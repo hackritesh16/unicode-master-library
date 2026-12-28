@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'unicode_fonts.dart';
 
 /// Builds the app-wide dark Material 3 theme.
 ///
@@ -30,6 +31,7 @@ ThemeData buildAppTheme() {
     textTheme: base.textTheme.apply(
       bodyColor: AppColors.textPrimary,
       displayColor: AppColors.textPrimary,
+      fontFamilyFallback: unicodeFontFallback,
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -81,6 +83,7 @@ ThemeData buildLightTheme() {
     textTheme: base.textTheme.apply(
       bodyColor: AppLightColors.textPrimary,
       displayColor: AppLightColors.textPrimary,
+      fontFamilyFallback: unicodeFontFallback,
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,

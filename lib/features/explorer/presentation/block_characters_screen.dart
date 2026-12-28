@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../core/unicode/code_point.dart';
 import '../../../core/unicode/code_point_class.dart';
 import '../../../database/unicode_explorer_repository.dart';
@@ -339,9 +340,9 @@ class _CharacterTile extends StatelessWidget {
                         )
                       : Text(
                           glyph,
-                          style: const TextStyle(
+                          style: unicodeTextStyle(
                             fontSize: 34,
-                            color: AppColors.textPrimary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                 ),
@@ -416,7 +417,11 @@ class _CharacterSheet extends StatelessWidget {
                   ? const Icon(Icons.visibility_off_outlined, size: 56)
                   : Text(
                       glyph,
-                      style: const TextStyle(fontSize: 64, height: 1.2),
+                      style: unicodeTextStyle(
+                        fontSize: 64,
+                        height: 1.2,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
             ),
             const SizedBox(height: 8),

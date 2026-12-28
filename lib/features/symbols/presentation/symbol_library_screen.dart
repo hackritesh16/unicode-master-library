@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 import '../domain/symbol_library_data.dart';
@@ -214,7 +215,7 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                                   ),
                                 ),
                                 Text(item.glyph,
-                                    style: const TextStyle(fontSize: 29)),
+                                    style: unicodeTextStyle(fontSize: 29)),
                                 const SizedBox(height: 6),
                                 Text(
                                   item.name,

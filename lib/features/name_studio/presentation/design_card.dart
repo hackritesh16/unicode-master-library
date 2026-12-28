@@ -5,6 +5,7 @@ import '../../../core/text_design/design_themes.dart';
 import '../../../core/text_design/design_types.dart';
 import '../../../core/text_design/text_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../services/export_formats.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
@@ -51,10 +52,10 @@ class DesignCard extends StatelessWidget {
                 child: Text(
                   text,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: unicodeTextStyle(
                     fontSize: 22,
                     height: 1.6,
-                    color: AppColors.textPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),

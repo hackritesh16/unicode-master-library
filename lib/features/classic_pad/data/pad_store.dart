@@ -15,6 +15,7 @@ class PadSettings {
     this.textSize = 24,
     this.maxAge,
     this.skinTone,
+    this.useDeviceFont = false,
   });
 
   final int columns;
@@ -26,6 +27,11 @@ class PadSettings {
   final String? maxAge;
   final int? skinTone;
 
+  /// When false (default), Classic Pad renders glyphs with Android's standard
+  /// `sans-serif` font + Noto fallback chain to avoid tofu boxes caused by
+  /// custom phone theme fonts.
+  final bool useDeviceFont;
+
   PadSettings copyWith({
     int? columns,
     bool? listMode,
@@ -35,6 +41,7 @@ class PadSettings {
     double? textSize,
     String? Function()? maxAge,
     int? Function()? skinTone,
+    bool? useDeviceFont,
   }) =>
       PadSettings(
         columns: columns ?? this.columns,
@@ -45,6 +52,7 @@ class PadSettings {
         textSize: textSize ?? this.textSize,
         maxAge: maxAge == null ? this.maxAge : maxAge(),
         skinTone: skinTone == null ? this.skinTone : skinTone(),
+        useDeviceFont: useDeviceFont ?? this.useDeviceFont,
       );
 
   Map<String, Object?> toJson() => {
@@ -56,6 +64,7 @@ class PadSettings {
         'textSize': textSize,
         'maxAge': maxAge,
         'skinTone': skinTone,
+        'useDeviceFont': useDeviceFont,
       };
 
   factory PadSettings.fromJson(Map<String, dynamic> json) => PadSettings(
@@ -67,6 +76,7 @@ class PadSettings {
         textSize: (json['textSize'] as num? ?? 24).toDouble().clamp(12, 64),
         maxAge: json['maxAge'] as String?,
         skinTone: json['skinTone'] as int?,
+        useDeviceFont: json['useDeviceFont'] as bool? ?? false,
       );
 }
 

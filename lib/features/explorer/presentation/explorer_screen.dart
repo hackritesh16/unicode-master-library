@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../database/unicode_explorer_repository.dart';
 import '../../../providers/unicode_db_provider.dart';
 import '../../../shared/widgets/glass_widgets.dart';
@@ -233,9 +234,13 @@ class _CharacterTile extends StatelessWidget {
             children: [
               Expanded(
                 child: Center(
-                  child: Text(glyph, style: const TextStyle(
-                    fontSize: 34, color: AppColors.textPrimary,
-                  )),
+                  child: Text(
+                    glyph,
+                    style: unicodeTextStyle(
+                      fontSize: 34,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
                 ),
               ),
               Text(entry.code, style: const TextStyle(
@@ -288,8 +293,16 @@ class _CharacterDetails extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(child: Text(glyph,
-              style: const TextStyle(fontSize: 64, height: 1.2))),
+            Center(
+              child: Text(
+                glyph,
+                style: unicodeTextStyle(
+                  fontSize: 64,
+                  height: 1.2,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
             Center(child: Text(entry.name, textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge)),
@@ -325,17 +338,34 @@ class _CharacterDetails extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: scalar ? () async {
-                await Clipboard.setData(ClipboardData(text: glyph));
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Character copied')),
-                  );
-                }
-              } : null,
-              icon: const Icon(Icons.copy_rounded),
-              label: const Text('Copy character'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: scalar ? () async {
+                    await Clipboard.setData(ClipboardData(text: glyph));
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Character copied')),
+                      );
+                    }
+                  } : null,
+                  icon: const Icon(Icons.copy_rounded),
+                  label: const Text('Copy character'),
+                ),
+                if (entry.block != null)
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      context.push(
+                        '/block?name=${Uri.encodeComponent(entry.block!)}',
+                      );
+                    },
+                    icon: const Icon(Icons.my_location_rounded),
+                    label: const Text('View in block'),
+                  ),
+              ],
             ),
           ],
         ),

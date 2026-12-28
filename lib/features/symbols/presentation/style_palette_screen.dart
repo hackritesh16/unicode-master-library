@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/text_design/style_palette.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
 class StylePaletteScreen extends StatefulWidget {
@@ -101,7 +102,7 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(entry.preview,
-                                    style: const TextStyle(fontSize: 30)),
+                                    style: unicodeTextStyle(fontSize: 30)),
                                 const SizedBox(height: 6),
                                 Text(entry.name,
                                   maxLines: 2,
