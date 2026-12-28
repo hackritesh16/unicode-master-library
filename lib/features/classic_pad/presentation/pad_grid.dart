@@ -67,6 +67,7 @@ class PadGrid extends StatelessWidget {
                   fontSize: 24,
                   color: colorScheme.onSurface,
                   useDeviceFont: useDeviceFont,
+                  fallback: fallbackForCluster(value),
                 ),
               ),
               title: describe == null
@@ -118,6 +119,7 @@ class PadGrid extends StatelessWidget {
                     fontSize: 26,
                     color: colorScheme.onSurface,
                     useDeviceFont: useDeviceFont,
+                    fallback: fallbackForCluster(value),
                   ),
                 ),
               ),

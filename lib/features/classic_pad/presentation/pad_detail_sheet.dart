@@ -49,8 +49,9 @@ List<(String, String)> detailRows(String value, Map<String, Object?>? detail) {
   return rows;
 }
 
-/// Large view on a checkerboard plus everything known about the character.
-class PadDetailSheet extends StatelessWidget {
+/// Compact character detail sheet with an expand/collapse arrow for full
+/// Unicode metadata. Opens small so Classic Pad remains visible behind it.
+class PadDetailSheet extends StatefulWidget {
   const PadDetailSheet({
     required this.value,
     required this.detail,
@@ -74,107 +75,234 @@ class PadDetailSheet extends StatelessWidget {
   final bool useDeviceFont;
 
   @override
+  State<PadDetailSheet> createState() => _PadDetailSheetState();
+}
+
+class _PadDetailSheetState extends State<PadDetailSheet> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    final name = detail?['name'] as String?;
+    final name = widget.detail?['name'] as String?;
+    final block = widget.detail?['block'] as String?;
+    final codePointText = formatCodePointSequence(widget.value.runes);
     final colorScheme = Theme.of(context).colorScheme;
     final secondary = colorScheme.onSurface.withValues(alpha: 0.7);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final rows = detailRows(widget.value, widget.detail);
+
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          children: [
-            SizedBox(
-              width: 160,
-              height: 160,
-              child: CustomPaint(
-                painter: _Checkerboard(isDark: isDark),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: FittedBox(
-                    child: Text(
-                      padGlyph(value),
-                      style: unicodeTextStyle(
-                        color: colorScheme.onSurface,
-                        useDeviceFont: useDeviceFont,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Compact header: glyph on checkerboard beside name, code point
+              // and tappable block link.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: CustomPaint(
+                        painter: _Checkerboard(isDark: isDark),
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: FittedBox(
+                            child: Text(
+                              padGlyph(widget.value),
+                              style: unicodeTextStyle(
+                                color: colorScheme.onSurface,
+                                useDeviceFont: widget.useDeviceFont,
+                                fallback: fallbackForCluster(widget.value),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ),
-            if (name != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                name,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ],
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                FilledButton(onPressed: onInsert, child: const Text('Insert')),
-                OutlinedButton(onPressed: onCopy, child: const Text('Copy')),
-                OutlinedButton(
-                  onPressed: onFavorite,
-                  child: const Text('Favorite'),
-                ),
-                if (onShowInList != null)
-                  OutlinedButton.icon(
-                    key: const Key('pad-detail-show-in-list'),
-                    onPressed: onShowInList,
-                    icon: const Icon(Icons.my_location_rounded, size: 18),
-                    label: const Text('Show in List'),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            for (final (label, text) in detailRows(value, detail))
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 120,
-                      child: Text(
-                        label,
-                        style: TextStyle(color: secondary),
-                      ),
-                    ),
-                    Expanded(
-                      child: label == 'Block' && onShowInList != null
-                          ? InkWell(
-                              onTap: onShowInList,
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      text,
-                                      style: TextStyle(
-                                        color: colorScheme.primary,
-                                        decoration: TextDecoration.underline,
-                                      ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (name != null)
+                          Text(
+                            name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        const SizedBox(height: 2),
+                        SelectableText(
+                          codePointText,
+                          style: TextStyle(
+                            color: colorScheme.secondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (block != null && block.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          InkWell(
+                            key: const Key('pad-detail-block-link'),
+                            onTap: widget.onShowInList,
+                            borderRadius: BorderRadius.circular(6),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    block,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: widget.onShowInList != null
+                                          ? colorScheme.primary
+                                          : secondary,
+                                      fontSize: 12,
+                                      decoration: widget.onShowInList != null
+                                          ? TextDecoration.underline
+                                          : TextDecoration.none,
                                     ),
                                   ),
+                                ),
+                                if (widget.onShowInList != null)
                                   Icon(
                                     Icons.chevron_right_rounded,
-                                    size: 18,
+                                    size: 16,
                                     color: colorScheme.primary,
                                   ),
-                                ],
-                              ),
-                            )
-                          : SelectableText(text),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton(
+                    onPressed: widget.onInsert,
+                    child: const Text('Insert'),
+                  ),
+                  OutlinedButton(
+                    onPressed: widget.onCopy,
+                    child: const Text('Copy'),
+                  ),
+                  OutlinedButton(
+                    onPressed: widget.onFavorite,
+                    child: const Text('Favorite'),
+                  ),
+                  if (widget.onShowInList != null)
+                    OutlinedButton.icon(
+                      key: const Key('pad-detail-show-in-list'),
+                      onPressed: widget.onShowInList,
+                      icon: const Icon(Icons.my_location_rounded, size: 16),
+                      label: const Text('Show in List'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Expand / collapse arrow for full metadata.
+              InkWell(
+                key: const Key('pad-detail-expand-toggle'),
+                onTap: () => setState(() => _expanded = !_expanded),
+                borderRadius: BorderRadius.circular(10),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _expanded ? 'Hide details' : 'Full details',
+                        style: TextStyle(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        _expanded
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-          ],
+              if (_expanded) ...[
+                const Divider(height: 12),
+                for (final (label, text) in rows)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 120,
+                          child: Text(
+                            label,
+                            style: TextStyle(color: secondary),
+                          ),
+                        ),
+                        Expanded(
+                          child: label == 'Block' && widget.onShowInList != null
+                              ? InkWell(
+                                  onTap: widget.onShowInList,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          text,
+                                          style: TextStyle(
+                                            color: colorScheme.primary,
+                                            decoration:
+                                                TextDecoration.underline,
+                                          ),
+                                        ),
+                                      ),
+                                      Icon(
+                                        Icons.chevron_right_rounded,
+                                        size: 18,
+                                        color: colorScheme.primary,
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              : SelectableText(text),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -188,7 +316,7 @@ class _Checkerboard extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const cell = 16.0;
+    const cell = 12.0;
     final paint = Paint()..color = isDark ? Colors.white10 : Colors.black12;
     for (var x = 0; x * cell < size.width; x++) {
       for (var y = 0; y * cell < size.height; y++) {

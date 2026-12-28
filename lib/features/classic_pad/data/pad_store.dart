@@ -16,6 +16,7 @@ class PadSettings {
     this.maxAge,
     this.skinTone,
     this.useDeviceFont = false,
+    this.multiline = false,
   });
 
   final int columns;
@@ -27,10 +28,13 @@ class PadSettings {
   final String? maxAge;
   final int? skinTone;
 
-  /// When false (default), Classic Pad renders glyphs with Android's standard
-  /// `sans-serif` font + Noto fallback chain to avoid tofu boxes caused by
-  /// custom phone theme fonts.
+  /// When false (default), Classic Pad renders glyphs with Android's Roboto +
+  /// Noto fallback chain to avoid tofu boxes caused by custom theme fonts.
   final bool useDeviceFont;
+
+  /// Single-line horizontal scrolling matches UnicodePad's editor box by
+  /// default so long styled names stay on one continuous line.
+  final bool multiline;
 
   PadSettings copyWith({
     int? columns,
@@ -42,6 +46,7 @@ class PadSettings {
     String? Function()? maxAge,
     int? Function()? skinTone,
     bool? useDeviceFont,
+    bool? multiline,
   }) =>
       PadSettings(
         columns: columns ?? this.columns,
@@ -53,6 +58,7 @@ class PadSettings {
         maxAge: maxAge == null ? this.maxAge : maxAge(),
         skinTone: skinTone == null ? this.skinTone : skinTone(),
         useDeviceFont: useDeviceFont ?? this.useDeviceFont,
+        multiline: multiline ?? this.multiline,
       );
 
   Map<String, Object?> toJson() => {
@@ -65,6 +71,7 @@ class PadSettings {
         'maxAge': maxAge,
         'skinTone': skinTone,
         'useDeviceFont': useDeviceFont,
+        'multiline': multiline,
       };
 
   factory PadSettings.fromJson(Map<String, dynamic> json) => PadSettings(
@@ -77,6 +84,7 @@ class PadSettings {
         maxAge: json['maxAge'] as String?,
         skinTone: json['skinTone'] as int?,
         useDeviceFont: json['useDeviceFont'] as bool? ?? false,
+        multiline: json['multiline'] as bool? ?? false,
       );
 }
 

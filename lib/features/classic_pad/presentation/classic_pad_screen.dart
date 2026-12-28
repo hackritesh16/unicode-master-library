@@ -37,7 +37,7 @@ class ClassicPadScreen extends ConsumerStatefulWidget {
 
 class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
     with SingleTickerProviderStateMixin {
-  final _controller = TextEditingController();
+  final _controller = UnicodeTextEditingController();
   final _history = PadHistory();
   late final _tabController = TabController(length: 6, vsync: this);
   PadStore? _store;
@@ -68,6 +68,7 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
       _store = store;
       _library = LibraryStorageService(preferences);
       _settings = store.settings;
+      _controller.useDeviceFont = _settings.useDeviceFont;
       _recents = store.recents;
     });
   }
@@ -242,6 +243,7 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
   }
 
   Future<void> _applySettings(PadSettings value) async {
+    _controller.useDeviceFont = value.useDeviceFont;
     setState(() => _settings = value);
     await _store?.saveSettings(value);
   }
@@ -385,6 +387,11 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
                     'Delete whole grapheme clusters',
                     _settings.byGrapheme,
                     (v) => _settings.copyWith(byGrapheme: v),
+                  ),
+                  toggle(
+                    'Multiline editor',
+                    _settings.multiline,
+                    (v) => _settings.copyWith(multiline: v),
                   ),
                   toggle(
                     'Use phone theme font (may show boxes)',
@@ -537,10 +544,12 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
                         key: const Key('pad-editor'),
                         controller: _controller,
                         minLines: 1,
-                        maxLines: 3,
+                        maxLines: _settings.multiline ? 3 : 1,
                         keyboardType: _settings.noKeyboard
                             ? TextInputType.none
-                            : TextInputType.multiline,
+                            : (_settings.multiline
+                                ? TextInputType.multiline
+                                : TextInputType.text),
                         style: unicodeTextStyle(
                           fontSize: _settings.textSize,
                           color: Theme.of(context).colorScheme.onSurface,
