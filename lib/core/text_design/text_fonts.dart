@@ -433,6 +433,71 @@ abstract final class TextFonts {
     note: 'Unicode only has some subscript letters; others stay plain.',
   );
 
+  /// Cross-script lookalike font modeled after pro gaming/bio names
+  /// (mixes Mathematical Bold, Greek Bold, Gothic and Cherokee glyphs).
+  static final TextFont proExotic = TextFont(
+    'pro_exotic',
+    'Pro Exotic',
+    (int r) => _proExoticMap[r],
+    note: 'Uses cross-script lookalikes (Greek, Gothic, Cherokee, Math Bold). '
+        'Display depends on device fonts.',
+  );
+
+  static const Map<int, int> _proExoticMap = {
+    0x41: 0x10330, // A -> 𐌰 Gothic Ahsa
+    0x42: 0x1D6A9, // B -> 𝚩 Math Bold Capital Beta
+    0x43: 0x1D402, // C -> 𝐂 Math Bold Capital C
+    0x44: 0x1D403, // D -> 𝐃
+    0x45: 0x1D6AC, // E -> 𝚬 Math Bold Capital Epsilon
+    0x46: 0x1D405, // F -> 𝐅
+    0x47: 0x1D406, // G -> 𝐆
+    0x48: 0x1D6AE, // H -> 𝚮 Math Bold Capital Eta
+    0x49: 0x1D6B0, // I -> 𝚰 Math Bold Capital Iota
+    0x4A: 0x1D409, // J -> 𝐉
+    0x4B: 0x1033A, // K -> 𐌺 Gothic Kusma
+    0x4C: 0x1D40B, // L -> 𝐋
+    0x4D: 0x1D6B3, // M -> 𝚳 Math Bold Capital Mu
+    0x4E: 0x1D6B4, // N -> 𝚴 Math Bold Capital Nu
+    0x4F: 0x1D6B6, // O -> 𝚶 Math Bold Capital Omicron
+    0x50: 0x1D6B8, // P -> 𝚸 Math Bold Capital Rho
+    0x51: 0x1D410, // Q -> 𝐐
+    0x52: 0x1D411, // R -> 𝐑
+    0x53: 0x1D412, // S -> 𝐒
+    0x54: 0x1D6BB, // T -> 𝚻 Math Bold Capital Tau
+    0x55: 0x1D414, // U -> 𝐔
+    0x56: 0x1D415, // V -> 𝐕
+    0x57: 0x1D416, // W -> 𝐖
+    0x58: 0x1D6BE, // X -> 𝚾 Math Bold Capital Chi
+    0x59: 0x1D418, // Y -> 𝐘
+    0x5A: 0x1D6AD, // Z -> 𝚭 Math Bold Capital Zeta
+    0x61: 0x1D6C2, // a -> 𝛂 Math Bold Small Alpha
+    0x62: 0x1D41B, // b -> 𝐛
+    0x63: 0x1D41C, // c -> 𝐜
+    0x64: 0x1D41D, // d -> 𝐝
+    0x65: 0x1D6C6, // e -> 𝛆 Math Bold Small Epsilon
+    0x66: 0x1D41F, // f -> 𝐟
+    0x67: 0x1D420, // g -> 𝐠
+    0x68: 0x1D421, // h -> 𝐡
+    0x69: 0xAB75,  // i -> ꭵ Cherokee Small V
+    0x6A: 0x1D423, // j -> 𝐣
+    0x6B: 0x1D424, // k -> 𝐤
+    0x6C: 0x1D425, // l -> 𝐥
+    0x6D: 0x1D426, // m -> 𝐦
+    0x6E: 0x1D427, // n -> 𝐧
+    0x6F: 0x1D6D0, // o -> 𝛐 Math Bold Small Omicron
+    0x70: 0x1D6D2, // p -> 𝛒 Math Bold Small Rho
+    0x71: 0x1D42A, // q -> 𝐪
+    0x72: 0x1D42B, // r -> 𝐫
+    0x73: 0x1D6C5, // s -> 𝛅 Math Bold Small Delta
+    0x74: 0x1D42D, // t -> 𝐭
+    0x75: 0x1D42E, // u -> 𝐮
+    0x76: 0x1D42F, // v -> 𝐯
+    0x77: 0x1D430, // w -> 𝐰
+    0x78: 0x1D431, // x -> 𝐱
+    0x79: 0x1D432, // y -> 𝐲
+    0x7A: 0x1D433, // z -> 𝐳
+  };
+
   static final List<TextFont> all = [
     plain,
     bold,
@@ -457,6 +522,7 @@ abstract final class TextFonts {
     smallCaps,
     superscript,
     subscript,
+    proExotic,
   ];
 
   static TextFont? byId(String id) {

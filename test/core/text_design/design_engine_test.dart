@@ -91,7 +91,7 @@ void main() {
     test('ids are unique', () {
       final ids = DesignThemes.all.map((t) => t.id).toList();
       expect(ids.toSet().length, ids.length);
-      expect(ids.length, 15);
+      expect(ids.length, 16);
     });
   });
 
@@ -118,6 +118,11 @@ void main() {
   });
 
   group('generate', () {
+    test('pro_hard generates 20 unique heavy bio designs for NK Ritesh', () {
+      final batch = run('NK Ritesh', themes: const ['pro_hard'], count: 20, seed: 7);
+      expect(batch.designs.length, 20);
+      expectSound(batch);
+    });
     test('empty name yields no designs and a note', () {
       final batch = run('   ');
       expect(batch.designs, isEmpty);

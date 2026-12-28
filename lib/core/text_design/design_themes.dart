@@ -810,6 +810,89 @@ abstract final class DesignThemes {
     maxMarksPerLetter: 2,
   );
 
+  /// Heavy pro-bio / gaming style using cross-script lookalikes, continuous
+  /// Meetei Mayek / Limbu underlines (`꯭`, `᤻`), Ogham dashes (` `), rare
+  /// accents and enclosed symbols.
+  static const DesignTheme proHard = DesignTheme(
+    id: 'pro_hard',
+    label: 'Pro Hard',
+    blurb: 'Cross-script lookalikes, connected underlines & rare bio marks',
+    fontIds: [
+      'pro_exotic',
+      'bold',
+      'bold_italic',
+      'bold_fraktur',
+      'double_struck',
+      'script',
+    ],
+    wraps: [
+      WrapPair('–\uABED᭼◍\u05AF\uABED ', ' –\uABEDᤲᤱ᪻᎐ᜆ'),
+      WrapPair('–\uABED᭼ ', ' ᭼\uABEDᤲᤱ᎐ᜆ'),
+      WrapPair('–\u1680 ', ' \u1680–'),
+      WrapPair('◌\u05AF\uABED ', ' ◌\uABED\u1932\u1931'),
+      WrapPair('–\uABED ', ' –\uABED᎐ᜆ'),
+      WrapPair('᭼◍\u05AF ', ' ◍\u05AF᭼'),
+      WrapPair('⫷\uABED ', ' ⫸\uABED'),
+      WrapPair('༺\uABED ', ' ༻\uABED'),
+    ],
+    brackets: [
+      WrapPair('〖', '〗'),
+      WrapPair('『', '』'),
+      WrapPair('【', '】'),
+      WrapPair('⟨', '⟩'),
+    ],
+    caps: [
+      WrapPair.mirror('᭼'),
+      WrapPair.mirror('◍'),
+      WrapPair.mirror('✦'),
+      WrapPair('–', 'ᜆ'),
+      WrapPair('᎐', '᎐'),
+      WrapPair('\u1680', '\u1680'),
+    ],
+    lines: ['–', '─', '━', '═', '\u1680'],
+    lineMarks: [0x0332, 0x0333, 0x033D, 0x0305],
+    separators: ['\uABED', '\u193B', '·', '✦', '\u1680'],
+    letterMarks: [
+      0x033D,
+      0x0332,
+      0x0333,
+      0x0307,
+      0x0308,
+      0x030A,
+      0x0303,
+      0x0336,
+      0x20DB,
+      0x035B,
+    ],
+    emojiPairs: [
+      WrapPair('🌿\u20DD', '🌾'),
+      WrapPair('🌿', '🌾'),
+      WrapPair('🔥\u20DD', '⚡'),
+      WrapPair('👑\u20DD', '⚔️'),
+      WrapPair('🦋\u20DD', '🌙'),
+      WrapPair('💀\u20DD', '🔥'),
+    ],
+    emojiGroups: ['nature', 'gaming', 'stars', 'butterflies'],
+    letterDecor: {
+      LetterDecoration.between: 5,
+      LetterDecoration.above: 2.5,
+      LetterDecoration.below: 2.5,
+      LetterDecoration.overlay: 1,
+      LetterDecoration.none: 1,
+    },
+    wrapChance: 0.75,
+    bracketChance: 0.25,
+    capChance: 0.55,
+    lineChance: 0.35,
+    minDecor: 3,
+    maxDecor: 36,
+    emojiChance: 0.85,
+    maxCaps: 2,
+    mixChance: 0.55,
+    lineMarkChance: 0.35,
+    maxMarksPerLetter: 2,
+  );
+
   static const List<DesignTheme> all = [
     cute,
     princess,
@@ -826,6 +909,7 @@ abstract final class DesignThemes {
     lineArt,
     unicodePad,
     experimental,
+    proHard,
   ];
 
   static DesignTheme? byId(String id) {

@@ -69,6 +69,29 @@ abstract final class StylePalette {
     StylePaletteEntry(name: 'White Square', category: 'Shapes', codePoint: 0x25A1, value: '□'),
     StylePaletteEntry(name: 'Music Note', category: 'Music', codePoint: 0x266A, value: '♪'),
     StylePaletteEntry(name: 'Beamed Eighth Notes', category: 'Music', codePoint: 0x266B, value: '♫'),
+    // Pro / Hard bio marks (curved connected underlines & multi-script marks)
+    StylePaletteEntry(name: 'Meetei Mayek Apun Iyek (Connected Underline)', category: 'Pro / Hard Marks', codePoint: 0xABED, value: '\uABED', isCombiningMark: true),
+    StylePaletteEntry(name: 'Limbu Sign Sa-I (Underline)', category: 'Pro / Hard Marks', codePoint: 0x193B, value: '\u193B', isCombiningMark: true),
+    StylePaletteEntry(name: 'Meetei Mayek Vowel Sign Anap', category: 'Pro / Hard Marks', codePoint: 0xABE5, value: '\uABE5', isCombiningMark: true),
+    StylePaletteEntry(name: 'Meetei Mayek Vowel Sign Unap', category: 'Pro / Hard Marks', codePoint: 0xABE8, value: '\uABE8', isCombiningMark: true),
+    StylePaletteEntry(name: 'Limbu Small Letter Anusvara', category: 'Pro / Hard Marks', codePoint: 0x1932, value: '\u1932', isCombiningMark: true),
+    StylePaletteEntry(name: 'Limbu Small Letter Nga', category: 'Pro / Hard Marks', codePoint: 0x1931, value: '\u1931', isCombiningMark: true),
+    StylePaletteEntry(name: 'Hebrew Mark Masora Circle', category: 'Pro / Hard Marks', codePoint: 0x05AF, value: '\u05AF', isCombiningMark: true),
+    StylePaletteEntry(name: 'Combining X Above', category: 'Pro / Hard Marks', codePoint: 0x033D, value: '\u033D', isCombiningMark: true),
+    StylePaletteEntry(name: 'Combining Parentheses Above', category: 'Pro / Hard Marks', codePoint: 0x1ABB, value: '\u1ABB', isCombiningMark: true),
+    // Exotic bio ornaments & lookalikes
+    StylePaletteEntry(name: 'Ogham Space Mark (Dash)', category: 'Exotic Ornaments', codePoint: 0x1680, value: '\u1680'),
+    StylePaletteEntry(name: 'En Dash', category: 'Exotic Ornaments', codePoint: 0x2013, value: '–'),
+    StylePaletteEntry(name: 'Balinese Musical Symbol Ping', category: 'Exotic Ornaments', codePoint: 0x1B7C, value: '᭼'),
+    StylePaletteEntry(name: 'Circle With Vertical Fill', category: 'Exotic Ornaments', codePoint: 0x25CD, value: '◍'),
+    StylePaletteEntry(name: 'Ethiopic Tonal Mark Yizet', category: 'Exotic Ornaments', codePoint: 0x1390, value: '᎐'),
+    StylePaletteEntry(name: 'Tagalog Letter Ta', category: 'Exotic Ornaments', codePoint: 0x1706, value: 'ᜆ'),
+    StylePaletteEntry(name: 'Gothic Letter Ahsa (A)', category: 'Exotic Ornaments', codePoint: 0x10330, value: '𐌰'),
+    StylePaletteEntry(name: 'Gothic Letter Kusma (K)', category: 'Exotic Ornaments', codePoint: 0x1033A, value: '𐌺'),
+    StylePaletteEntry(name: 'Math Bold Capital Nu (N)', category: 'Exotic Ornaments', codePoint: 0x1D6B4, value: '𝚴'),
+    StylePaletteEntry(name: 'Cherokee Small Letter V (i)', category: 'Exotic Ornaments', codePoint: 0xAB75, value: 'ꭵ'),
+    StylePaletteEntry(name: 'Math Bold Small Epsilon (e)', category: 'Exotic Ornaments', codePoint: 0x1D6C6, value: '𝛆'),
+    StylePaletteEntry(name: 'Math Bold Small Delta (s)', category: 'Exotic Ornaments', codePoint: 0x1D6C5, value: '𝛅'),
   ];
 
   static List<String> get categories => [

@@ -96,6 +96,14 @@ void main() {
     test('plain returns the text unchanged', () {
       expect(TextFonts.plain.apply('Sefali 1'), 'Sefali 1');
     });
+
+    test('proExotic maps cross-script lookalikes matching bio style', () {
+      expect(
+        TextFonts.proExotic.apply('NK Ritesh'),
+        '\u{1D6B4}\u{1033A} \u{1D411}\u{AB75}\u{1D42D}\u{1D6C6}\u{1D6C5}\u{1D421}',
+      );
+      expect(TextFonts.proExotic.coverage('NK Ritesh'), 1);
+    });
   });
 
   group('unsupported characters', () {
