@@ -89,6 +89,7 @@ class CodePointRuns {
     void add(int start, int end) {
       if (end < start) return;
       _starts.add(start);
+      _ends.add(end);
       _offsets.add(length);
       length += end - start + 1;
     }
@@ -101,6 +102,7 @@ class CodePointRuns {
   }
 
   final List<int> _starts = [];
+  final List<int> _ends = [];
   final List<int> _offsets = [];
   int length = 0;
 
@@ -117,6 +119,24 @@ class CodePointRuns {
       }
     }
     return _starts[low] + index - _offsets[low];
+  }
+
+  /// Returns the index of [codePoint], or `-1` when it is not present.
+  int indexOf(int codePoint) {
+    if (_starts.isEmpty) return -1;
+    var low = 0;
+    var high = _starts.length - 1;
+    while (low <= high) {
+      final middle = (low + high) ~/ 2;
+      if (codePoint < _starts[middle]) {
+        high = middle - 1;
+      } else if (codePoint > _ends[middle]) {
+        low = middle + 1;
+      } else {
+        return _offsets[middle] + codePoint - _starts[middle];
+      }
+    }
+    return -1;
   }
 }
 

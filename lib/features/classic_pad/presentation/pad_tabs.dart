@@ -53,6 +53,8 @@ class PadTabContext {
     int count,
     String Function(int) itemAt, {
     String emptyText = 'Nothing here yet.',
+    String? highlightedValue,
+    ScrollController? scrollController,
   }) =>
       PadGrid(
         itemCount: count,
@@ -63,14 +65,24 @@ class PadTabContext {
         onDetail: onDetail,
         describe: describe,
         emptyText: emptyText,
+        highlightedValue: highlightedValue,
+        scrollController: scrollController,
+        useDeviceFont: settings.useDeviceFont,
       );
 }
 
 /// Every Unicode block, one at a time, with jump-to.
 class BlockTab extends ConsumerStatefulWidget {
-  const BlockTab({required this.pad, super.key});
+  const BlockTab({
+    required this.pad,
+    this.targetCodePoint,
+    this.jumpToken = 0,
+    super.key,
+  });
 
   final PadTabContext pad;
+  final int? targetCodePoint;
+  final int jumpToken;
 
   @override
   ConsumerState<BlockTab> createState() => _BlockTabState();
@@ -78,10 +90,55 @@ class BlockTab extends ConsumerStatefulWidget {
 
 class _BlockTabState extends ConsumerState<BlockTab>
     with AutomaticKeepAliveClientMixin {
+  final _scrollController = ScrollController();
   int _index = 0;
+  int _lastJumpToken = 0;
+  int? _highlightedCodePoint;
+  bool _pendingScroll = false;
 
   @override
   bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _applyJumpIfNeeded(List<BlockSummary> blocks) {
+    final target = widget.targetCodePoint;
+    if (widget.jumpToken == _lastJumpToken || target == null) return;
+    _lastJumpToken = widget.jumpToken;
+    final found = blocks.indexWhere((b) => b.start <= target && target <= b.end);
+    if (found >= 0) {
+      _index = found;
+      _highlightedCodePoint = target;
+      _pendingScroll = true;
+    }
+  }
+
+  void _scrollToHighlight(CodePointRuns runs, double gridWidth) {
+    final target = _highlightedCodePoint;
+    if (!_pendingScroll || target == null) return;
+    final pos = runs.indexOf(target);
+    _pendingScroll = false;
+    if (pos < 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final maxExtent = _scrollController.position.maxScrollExtent;
+      final double desiredOffset;
+      if (widget.pad.settings.listMode) {
+        desiredOffset = pos * 56.0;
+      } else {
+        final cols = widget.pad.settings.columns.clamp(1, 64);
+        final cellWidth = ((gridWidth - 12 - (cols - 1) * 2) / cols)
+            .clamp(12.0, 200.0);
+        final row = pos ~/ cols;
+        desiredOffset = (row - 1) * (cellWidth + 2);
+      }
+      _scrollController.jumpTo(desiredOffset.clamp(0.0, maxExtent));
+    });
+  }
 
   Future<void> _jump(List<BlockSummary> blocks) async {
     var query = '';
@@ -136,6 +193,7 @@ class _BlockTabState extends ConsumerState<BlockTab>
     if (blocks == null || blocks.isEmpty) {
       return const Center(child: Text(_noData, textAlign: TextAlign.center));
     }
+    _applyJumpIfNeeded(blocks);
     final index = _index.clamp(0, blocks.length - 1);
     final block = blocks[index];
     final runs = ref
@@ -143,14 +201,23 @@ class _BlockTabState extends ConsumerState<BlockTab>
           _runsProvider((block.start, block.end, widget.pad.settings.maxAge)),
         )
         .valueOrNull;
+    final highlightedValue = _highlightedCodePoint != null &&
+            block.start <= _highlightedCodePoint! &&
+            _highlightedCodePoint! <= block.end
+        ? String.fromCharCode(_highlightedCodePoint!)
+        : null;
     return Column(
       children: [
         Row(
           children: [
             IconButton(
               tooltip: 'Previous block',
-              onPressed:
-                  index == 0 ? null : () => setState(() => _index = index - 1),
+              onPressed: index == 0
+                  ? null
+                  : () => setState(() {
+                        _index = index - 1;
+                        _highlightedCodePoint = null;
+                      }),
               icon: const Icon(Icons.chevron_left_rounded),
             ),
             Expanded(
@@ -166,7 +233,10 @@ class _BlockTabState extends ConsumerState<BlockTab>
               tooltip: 'Next block',
               onPressed: index == blocks.length - 1
                   ? null
-                  : () => setState(() => _index = index + 1),
+                  : () => setState(() {
+                        _index = index + 1;
+                        _highlightedCodePoint = null;
+                      }),
               icon: const Icon(Icons.chevron_right_rounded),
             ),
           ],
@@ -174,10 +244,17 @@ class _BlockTabState extends ConsumerState<BlockTab>
         Expanded(
           child: runs == null
               ? const Center(child: CircularProgressIndicator())
-              : widget.pad.grid(
-                  runs.length,
-                  (i) => String.fromCharCode(runs[i]),
-                  emptyText: 'No characters to show in this block.',
+              : LayoutBuilder(
+                  builder: (context, constraints) {
+                    _scrollToHighlight(runs, constraints.maxWidth);
+                    return widget.pad.grid(
+                      runs.length,
+                      (i) => String.fromCharCode(runs[i]),
+                      emptyText: 'No characters to show in this block.',
+                      highlightedValue: highlightedValue,
+                      scrollController: _scrollController,
+                    );
+                  },
                 ),
         ),
       ],

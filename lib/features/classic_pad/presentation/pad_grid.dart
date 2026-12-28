@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../domain/pad_logic.dart';
 
 /// Lazy grid (or single-column list) of insertable characters. Tap inserts,
@@ -15,6 +15,9 @@ class PadGrid extends StatelessWidget {
     required this.onDetail,
     this.describe,
     this.emptyText = 'Nothing here yet.',
+    this.highlightedValue,
+    this.scrollController,
+    this.useDeviceFont = false,
     super.key,
   });
 
@@ -29,8 +32,15 @@ class PadGrid extends StatelessWidget {
   final Future<String> Function(String value)? describe;
   final String emptyText;
 
+  /// When set, the matching character cell is visually highlighted (used when
+  /// jumping from Details → List tab).
+  final String? highlightedValue;
+  final ScrollController? scrollController;
+  final bool useDeviceFont;
+
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     if (itemCount == 0) {
       return Center(
         child: Padding(
@@ -41,24 +51,39 @@ class PadGrid extends StatelessWidget {
     }
     if (listMode) {
       return ListView.builder(
+        controller: scrollController,
         itemCount: itemCount,
         itemBuilder: (context, index) {
           final value = itemAt(index);
-          return ListTile(
-            leading: Text(padGlyph(value), style: const TextStyle(fontSize: 24)),
-            title: describe == null
-                ? null
-                : FutureBuilder<String>(
-                    future: describe!(value),
-                    builder: (context, snapshot) => Text(snapshot.data ?? ''),
-                  ),
-            onTap: () => onInsert(value),
-            onLongPress: () => onDetail(value),
+          final highlighted = highlightedValue == value;
+          return Container(
+            color: highlighted
+                ? colorScheme.primary.withValues(alpha: 0.22)
+                : null,
+            child: ListTile(
+              leading: Text(
+                padGlyph(value),
+                style: unicodeTextStyle(
+                  fontSize: 24,
+                  color: colorScheme.onSurface,
+                  useDeviceFont: useDeviceFont,
+                ),
+              ),
+              title: describe == null
+                  ? null
+                  : FutureBuilder<String>(
+                      future: describe!(value),
+                      builder: (context, snapshot) => Text(snapshot.data ?? ''),
+                    ),
+              onTap: () => onInsert(value),
+              onLongPress: () => onDetail(value),
+            ),
           );
         },
       );
     }
     return GridView.builder(
+      controller: scrollController,
       padding: const EdgeInsets.all(6),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
@@ -68,9 +93,17 @@ class PadGrid extends StatelessWidget {
       itemCount: itemCount,
       itemBuilder: (context, index) {
         final value = itemAt(index);
+        final highlighted = highlightedValue == value;
         return Material(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(8),
+          color: highlighted
+              ? colorScheme.primary.withValues(alpha: 0.28)
+              : colorScheme.surface.withValues(alpha: 0.88),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+            side: highlighted
+                ? BorderSide(color: colorScheme.primary, width: 2)
+                : BorderSide.none,
+          ),
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () => onInsert(value),
@@ -81,9 +114,10 @@ class PadGrid extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   padGlyph(value),
-                  style: const TextStyle(
+                  style: unicodeTextStyle(
                     fontSize: 26,
-                    color: AppColors.textPrimary,
+                    color: colorScheme.onSurface,
+                    useDeviceFont: useDeviceFont,
                   ),
                 ),
               ),

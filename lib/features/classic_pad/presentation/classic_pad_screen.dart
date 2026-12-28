@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../core/unicode/code_point.dart';
 import '../../../providers/unicode_library_provider.dart';
 import '../../../services/library_storage_service.dart';
@@ -34,9 +35,11 @@ class ClassicPadScreen extends ConsumerStatefulWidget {
   ConsumerState<ClassicPadScreen> createState() => _ClassicPadScreenState();
 }
 
-class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
+class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
+    with SingleTickerProviderStateMixin {
   final _controller = TextEditingController();
   final _history = PadHistory();
+  late final _tabController = TabController(length: 6, vsync: this);
   PadStore? _store;
   LibraryStorageService? _library;
   PadSettings _settings = const PadSettings();
@@ -44,6 +47,8 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
   String _lastText = '';
   int _lastCursor = 0;
   bool _restoring = false;
+  int? _jumpCodePoint;
+  int _jumpToken = 0;
 
   @override
   void initState() {
@@ -69,6 +74,7 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
 
   @override
   void dispose() {
+    _tabController.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -181,9 +187,19 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
     return name ?? formatCodePointSequence(value.runes);
   }
 
+  void _showInList(int codePoint) {
+    setState(() {
+      _jumpCodePoint = codePoint;
+      _jumpToken++;
+    });
+    _tabController.animateTo(1);
+  }
+
   Future<void> _detail(String value) async {
     final detail = await _lookup(value);
     if (!mounted) return;
+    final canJump =
+        value.runes.length == 1 && isUnicodeScalar(value.runes.first);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -191,6 +207,7 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
       builder: (sheet) => PadDetailSheet(
         value: value,
         detail: detail,
+        useDeviceFont: _settings.useDeviceFont,
         onInsert: () {
           Navigator.pop(sheet);
           _pick(value);
@@ -203,6 +220,12 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
           Navigator.pop(sheet);
           _favorite(value);
         },
+        onShowInList: canJump
+            ? () {
+                Navigator.pop(sheet);
+                _showInList(value.runes.first);
+              }
+            : null,
       ),
     );
   }
@@ -363,6 +386,11 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
                     _settings.byGrapheme,
                     (v) => _settings.copyWith(byGrapheme: v),
                   ),
+                  toggle(
+                    'Use phone theme font (may show boxes)',
+                    _settings.useDeviceFont,
+                    (v) => _settings.copyWith(useDeviceFont: v),
+                  ),
                 ],
               ),
             ),
@@ -448,10 +476,8 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
       describe: _describe,
     );
     final empty = _controller.text.isEmpty;
-    return DefaultTabController(
-      length: 6,
-      child: Scaffold(
-        appBar: GlassAppBar(
+    return Scaffold(
+      appBar: GlassAppBar(
           title: const Text('Classic Pad'),
           actions: [
             IconButton(
@@ -515,7 +541,11 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
                         keyboardType: _settings.noKeyboard
                             ? TextInputType.none
                             : TextInputType.multiline,
-                        style: TextStyle(fontSize: _settings.textSize),
+                        style: unicodeTextStyle(
+                          fontSize: _settings.textSize,
+                          color: Theme.of(context).colorScheme.onSurface,
+                          useDeviceFont: _settings.useDeviceFont,
+                        ),
                       ),
                     ),
                     if (_settings.clearButton)
@@ -550,10 +580,11 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
                   ),
                 ],
               ),
-              const TabBar(
+              TabBar(
+                controller: _tabController,
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                tabs: [
+                tabs: const [
                   Tab(text: 'Recent'),
                   Tab(text: 'List'),
                   Tab(text: 'Find'),
@@ -564,13 +595,18 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
               ),
               Expanded(
                 child: TabBarView(
+                  controller: _tabController,
                   children: [
                     pad.grid(
                       _recents.length,
                       (i) => _recents[i],
                       emptyText: 'Characters you insert show up here.',
                     ),
-                    BlockTab(pad: pad),
+                    BlockTab(
+                      pad: pad,
+                      targetCodePoint: _jumpCodePoint,
+                      jumpToken: _jumpToken,
+                    ),
                     FindTab(pad: pad),
                     CodeInputTab(pad: pad),
                     EmojiTab(pad: pad),
@@ -585,7 +621,6 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen> {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

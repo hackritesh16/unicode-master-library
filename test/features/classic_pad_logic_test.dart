@@ -43,6 +43,13 @@ void main() {
       [for (var i = 0; i < runs.length; i++) runs[i]],
       [0x41, 0x61, 0x62, 0xD7FF, 0xE000],
     );
+    expect(runs.indexOf(0x41), 0);
+    expect(runs.indexOf(0x61), 1);
+    expect(runs.indexOf(0x62), 2);
+    expect(runs.indexOf(0xD7FF), 3);
+    expect(runs.indexOf(0xE000), 4);
+    expect(runs.indexOf(0xD800), -1);
+    expect(runs.indexOf(0x9999), -1);
     expect(CodePointRuns([(0xD800, 0xDFFF)]).length, 0);
   });
 
