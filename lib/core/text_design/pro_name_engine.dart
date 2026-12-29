@@ -43,6 +43,8 @@ enum _ProArchetype {
   underWavePro,
   symmetricFrame,
   minimalProTag,
+  doubleRailSandwich,
+  arrowPierced,
 }
 
 /// Generator for:
@@ -126,9 +128,9 @@ abstract final class ProNameEngine {
     '🌹\u20DD',
   ];
 
-  static const _lineChars = <String>['─', '―', '━', '═', '┄', '┈', '⎯'];
-  static const _lineDots = <String>['×', '•', '∘', '°', '⋆', '✦', '✧', '◈', '◎', '˖'];
-  static const _minimalTags = <String>['⸙', 'ツ', '亗', '∆', '彡', '࿐', '〆', 'メ', '★', '♡', '✧', '♛'];
+  static const _lineChars = <String>['⎯', '⏤', '─', '―', '━', '═', '┄', '┈'];
+  static const _lineDots = <String>['⦁', '∴', '⍣', '࿎', '×', '•', '∘', '°', '⋆', '✦', '✧', '◈', '◎', '˖'];
+  static const _minimalTags = <String>['⸙', 'ツ', '亗', '∆', '彡', '࿐', '〆', 'メ', '★', '♡', '✧', '♛', '⍣', '࿎', '⦁'];
 
   static const _symFrames = <(String, String)>[
     ('꧁༺', '༻꧂'),
@@ -154,6 +156,13 @@ abstract final class ProNameEngine {
 
   static const _accents = <String>[
     '\u033D', // Combining X Above
+    '\u0353', // Combining X Below
+    '\u20EE', // Combining Left Arrow Below
+    '\u20EF', // Combining Right Arrow Below
+    '\u20EA', // Combining Leftwards Arrow Overlay
+    '\u20E9', // Combining Wide Bridge Above
+    '\u20EC', // Combining Right Harpoon Below
+    '\u20D7', // Combining Right Arrow Above
     '\u0307', // Dot Above
     '\u0308', // Diaeresis
     '\u030A', // Ring Above
@@ -163,6 +172,22 @@ abstract final class ProNameEngine {
     '\u05AF', // Hebrew Mark Masora Circle
     '\u1ABB', // Combining Parentheses Above
     '\u035B', // Zigzag Above
+  ];
+
+  // Combining marks specifically for razor-sharp arrow-pierced pro lines.
+  static const _pierceMarks = <String>[
+    '\u20EA', // leftwards arrow overlay
+    '\u20EE', // left arrow below
+    '\u20EF', // right arrow below
+    '\u20E9', // wide bridge above
+    '\u0353', // X below
+    '\u033D', // X above
+    '\u20EC', // right harpoon below
+    '\u20D7', // right arrow above
+  ];
+
+  static const _proEmojis = <String>[
+    '🔥', '🖤', '🌱', '🦋', '🌸', '👑', '⚡', '🥀', '🕊', '💀', '🌼', '💎', '✨',
   ];
 
   static const _heroBoxPairs = <(String, String)>[
@@ -527,6 +552,69 @@ abstract final class ProNameEngine {
         final t1 = _pick(_minimalTags, rng);
         final t2 = _pick(_lineDots, rng);
         return rng.nextBool() ? '$spaced $t1' : '$t2 $spaced $t1';
+
+      case _ProArchetype.doubleRailSandwich:
+        // Seamless overline + underline sandwich (like HOTsPOt / MUTE Girl /
+        // Feeling in UnicodePad pro tutorials) with optional floating tag.
+        final tag = customTag.isNotEmpty
+            ? '${_toSuperscript(customTag)} '
+            : (rng.nextBool() ? '${_toSuperscript(_pick(_floatingTags, rng))} ' : '');
+        final rail = '⎯${useMarks ? '\u0305\u0332' : ''}';
+        final emoji = _pick(_proEmojis, rng);
+        final buf = StringBuffer();
+        for (final g in splitGraphemes(full)) {
+          var styled = g;
+          if (g.runes.length == 1) {
+            final rune = g.runes.first;
+            styled = useLookalikes && rng.nextDouble() < 0.65
+                ? (Lookalikes.forRune(rune, bmpOnly: false).isNotEmpty
+                    ? _pick(Lookalikes.forRune(rune, bmpOnly: false), rng)
+                    : TextFonts.bold.apply(g))
+                : TextFonts.bold.apply(g);
+          }
+          buf.write(styled);
+          if (useMarks && !isBlankGrapheme(g)) {
+            buf.write('\u0305\u0332');
+            if (rng.nextDouble() < 0.3) buf.write(_pick(_pierceMarks, rng));
+          }
+        }
+        final spot = _pick(['⦁', '∴', '⍣', '࿎', '•'], rng);
+        return '$spot$rail$tag$buf$rail$emoji\u20DD$spot';
+
+      case _ProArchetype.arrowPierced:
+        // Seamless line extensions pierced with combining arrows (⃪, ⃮, ⃩, ͓, ̽)
+        // and triple-dot anchors.
+        final anchorL = _pick(['⦁', '∴', '࿎', '⍣'], rng);
+        final anchorR = _pick(['⦁', '∴', '࿎', '⍣'], rng);
+        final leftTrail = useMarks
+            ? '⎯${_pick(_underlines, rng)}${_pick(_pierceMarks, rng)}${_pick(_pierceMarks, rng)}'
+            : '⎯⎯';
+        final rightTrail = useMarks
+            ? '⎯${_pick(_pierceMarks, rng)}$anchorR'
+            : '⎯$anchorR';
+        final leadEmoji = '${_pick(_proEmojis, rng)}${useMarks ? '\u20DD' : ''}';
+        final buf = StringBuffer();
+        for (final g in splitGraphemes(full)) {
+          var styled = g;
+          if (g.runes.length == 1) {
+            final choices = Lookalikes.forRune(g.runes.first, bmpOnly: false);
+            styled = useLookalikes && choices.isNotEmpty && rng.nextDouble() < 0.78
+                ? _pick(choices, rng)
+                : TextFonts.proExotic.apply(g);
+          }
+          buf.write(styled);
+          if (useMarks && !isBlankGrapheme(g)) {
+            final roll = rng.nextDouble();
+            if (roll < 0.55) {
+              buf.write(_pick(_underlines, rng));
+              buf.write(_pick(_pierceMarks, rng));
+            } else if (roll < 0.85) {
+              buf.write(_pick(_pierceMarks, rng));
+            }
+          }
+        }
+        final mid = _pick(['⏤', '⎯', '∴', '⍣', '࿎'], rng);
+        return '$anchorL$leftTrail$leadEmoji$mid$buf$rightTrail';
     }
   }
 

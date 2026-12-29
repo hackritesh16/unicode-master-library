@@ -92,6 +92,20 @@ abstract final class StylePalette {
     StylePaletteEntry(name: 'Cherokee Small Letter V (i)', category: 'Exotic Ornaments', codePoint: 0xAB75, value: 'ꭵ'),
     StylePaletteEntry(name: 'Math Bold Small Epsilon (e)', category: 'Exotic Ornaments', codePoint: 0x1D6C6, value: '𝛆'),
     StylePaletteEntry(name: 'Math Bold Small Delta (s)', category: 'Exotic Ornaments', codePoint: 0x1D6C5, value: '𝛅'),
+    // Master seamless lines, combining arrows & geometric anchors (UnicodePad pro style)
+    StylePaletteEntry(name: 'Combining X Below', category: 'Pro / Hard Marks', codePoint: 0x0353, value: '\u0353', isCombiningMark: true),
+    StylePaletteEntry(name: 'Combining Left Arrow Below', category: 'Pro / Hard Marks', codePoint: 0x20EE, value: '\u20EE', isCombiningMark: true),
+    StylePaletteEntry(name: 'Combining Right Arrow Below', category: 'Pro / Hard Marks', codePoint: 0x20EF, value: '\u20EF', isCombiningMark: true),
+    StylePaletteEntry(name: 'Combining Leftwards Arrow Overlay', category: 'Pro / Hard Marks', codePoint: 0x20EA, value: '\u20EA', isCombiningMark: true),
+    StylePaletteEntry(name: 'Combining Wide Bridge Above', category: 'Pro / Hard Marks', codePoint: 0x20E9, value: '\u20E9', isCombiningMark: true),
+    StylePaletteEntry(name: 'Combining Right Harpoon Below', category: 'Pro / Hard Marks', codePoint: 0x20EC, value: '\u20EC', isCombiningMark: true),
+    StylePaletteEntry(name: 'Combining Right Arrow Above', category: 'Pro / Hard Marks', codePoint: 0x20D7, value: '\u20D7', isCombiningMark: true),
+    StylePaletteEntry(name: 'Z Notation Spot', category: 'Exotic Ornaments', codePoint: 0x2981, value: '⦁'),
+    StylePaletteEntry(name: 'Horizontal Line Extension', category: 'Exotic Ornaments', codePoint: 0x23AF, value: '⎯'),
+    StylePaletteEntry(name: 'Straightness Line', category: 'Exotic Ornaments', codePoint: 0x23E4, value: '⏤'),
+    StylePaletteEntry(name: 'Therefore Triple Dot', category: 'Exotic Ornaments', codePoint: 0x2234, value: '∴'),
+    StylePaletteEntry(name: 'APL Star Diaeresis', category: 'Exotic Ornaments', codePoint: 0x2363, value: '⍣'),
+    StylePaletteEntry(name: 'Tibetan Triple Circle', category: 'Exotic Ornaments', codePoint: 0x0FCE, value: '࿎'),
   ];
 
   static List<String> get categories => [

@@ -14,6 +14,9 @@ void main() {
     expect(texts.length, 20);
     // Floating tag renders in superscript letters inside line-art designs.
     expect(batch.designs.any((d) => d.text.contains('ᵏ')), isTrue);
+    // New seamless rail & arrow-pierced archetypes are produced.
+    expect(batch.designs.any((d) => d.text.contains('\u0305\u0332')), isTrue);
+    expect(batch.designs.any((d) => d.text.contains('⎯')), isTrue);
     // Must NOT stamp the owner's old example prefix/suffix on every output.
     expect(batch.designs.every((d) => d.text.contains('🌾')), isFalse);
   });

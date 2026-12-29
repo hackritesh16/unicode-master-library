@@ -514,8 +514,8 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                '8 original styles: floating small tag on line, arrow clash, '
-                'boxed hero letter, dotted line art, bridges & uneven marks.',
+                '10 original styles: double-rail sandwich, arrow-pierced lines, '
+                'floating tag on line, boxed hero letter & uneven marks.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
               const SizedBox(height: 8),
