@@ -8,6 +8,7 @@ import '../../../core/text_design/design_themes.dart';
 import '../../../core/text_design/design_types.dart';
 import '../../../core/text_design/emoji_catalog.dart';
 import '../../../core/text_design/graphemes.dart';
+import '../../../core/text_design/name_blueprint.dart';
 import '../../../core/text_design/pro_name_engine.dart';
 import '../../../core/text_design/text_fonts.dart';
 import '../../../core/theme/app_colors.dart';
@@ -16,6 +17,7 @@ import '../../../services/library_storage_service.dart';
 import '../../../services/share_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 import 'design_card.dart';
+import 'letter_designer_sheet.dart';
 
 /// Name Studio: turns a name into many decorated Unicode designs, or into
 /// every single font style.
@@ -42,6 +44,8 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
   int _mode = 0; // 0 = designs, 1 = font styles
   NameStudioMode _styleMode = NameStudioMode.normal;
   FreeFireStyle _ffStyle = FreeFireStyle.all;
+  BlueprintPreset? _proPreset;
+  LookalikeFamily? _proFamily;
   bool _nativeCardPreview = false;
   String? _themeId;
   int _count = 20;
@@ -133,6 +137,8 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
           useLookalikes: _useLookalikes,
           useMarks: _useMarks,
           floatingTag: _floatingTagController.text,
+          onlyPreset: _proPreset,
+          onlyFamily: _proFamily,
           exclude: existing,
         );
       case NameStudioMode.freeFire:
@@ -514,9 +520,75 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                '10 original styles: double-rail sandwich, arrow-pierced lines, '
-                'floating tag on line, boxed hero letter & uneven marks.',
+                '7-layer blueprint engine: matched lookalike families, '
+                'junction marks, double-rail banners & floating tags.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  ChoiceChip(
+                    label: const Text('All styles'),
+                    selected: _proPreset == null,
+                    onSelected: (_) {
+                      setState(() => _proPreset = null);
+                      _generate();
+                    },
+                  ),
+                  for (final preset in BlueprintPreset.values)
+                    ChoiceChip(
+                      label: Text(preset.label),
+                      selected: _proPreset == preset,
+                      onSelected: (_) {
+                        setState(() => _proPreset = preset);
+                        _generate();
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Auto family'),
+                    selected: _proFamily == null,
+                    onSelected: (_) {
+                      setState(() => _proFamily = null);
+                      _generate();
+                    },
+                  ),
+                  for (final fam in const [
+                    LookalikeFamily.boldMathGreek,
+                    LookalikeFamily.softMixedCase,
+                    LookalikeFamily.smallCapsSuper,
+                    LookalikeFamily.gothicHybrid,
+                  ])
+                    ChoiceChip(
+                      label: Text(fam.label),
+                      selected: _proFamily == fam,
+                      onSelected: (_) {
+                        setState(() => _proFamily = fam);
+                        _generate();
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const Key('open-letter-studio'),
+                  onPressed: () => showLetterDesignerSheet(
+                    context,
+                    initialName: _controller.text,
+                  ),
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: const Text('Customize letter-by-letter'),
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
