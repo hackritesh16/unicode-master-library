@@ -322,3 +322,102 @@ class _NativeUnicodeGlyphState extends State<NativeUnicodeGlyph> {
     );
   }
 }
+
+/// Multi-line capable native Android `TextView` (Minikin shaper) used in Name
+/// Studio cards and detail previews so multi-script combining names do not
+/// render as tofu boxes on Android.
+///
+/// Falls back to Flutter [Text] in widget tests or non-Android platforms.
+class NativeUnicodeText extends StatefulWidget {
+  const NativeUnicodeText({
+    required this.text,
+    required this.fontSize,
+    required this.color,
+    this.maxLines = 3,
+    this.height = 1.5,
+    this.useNative = true,
+    super.key,
+  });
+
+  final String text;
+  final double fontSize;
+  final Color color;
+  final int maxLines;
+  final double height;
+  final bool useNative;
+
+  @override
+  State<NativeUnicodeText> createState() => _NativeUnicodeTextState();
+}
+
+class _NativeUnicodeTextState extends State<NativeUnicodeText> {
+  MethodChannel? _channel;
+
+  @override
+  void didUpdateWidget(covariant NativeUnicodeText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text ||
+        oldWidget.fontSize != widget.fontSize ||
+        oldWidget.color != widget.color ||
+        oldWidget.maxLines != widget.maxLines) {
+      _channel?.invokeMethod<void>('update', _params());
+    }
+  }
+
+  @override
+  void dispose() {
+    _channel?.setMethodCallHandler(null);
+    super.dispose();
+  }
+
+  Map<String, Object?> _params() => {
+        'text': widget.text,
+        'fontSize': widget.fontSize,
+        'color': widget.color.toARGB32(),
+        'maxLines': widget.maxLines,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.useNative || !isNativeAndroidTextAvailable) {
+      return Text(
+        widget.text,
+        textAlign: TextAlign.center,
+        maxLines: widget.maxLines,
+        overflow: TextOverflow.ellipsis,
+        style: unicodeTextStyle(
+          fontSize: widget.fontSize,
+          height: widget.height,
+          color: widget.color,
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.hasBoundedWidth && constraints.maxWidth > 0
+            ? constraints.maxWidth
+            : 320.0;
+        final approxCharsPerLine = (maxWidth / (widget.fontSize * 0.72)).clamp(8, 60);
+        final estLines = (widget.text.characters.length / approxCharsPerLine)
+            .ceil()
+            .clamp(1, widget.maxLines);
+        final boxHeight = estLines * widget.fontSize * 1.8 + 14;
+        return SizedBox(
+          width: double.infinity,
+          height: boxHeight,
+          child: AndroidView(
+            viewType: 'unicode_master_library/native_glyph_view',
+            creationParams: _params(),
+            creationParamsCodec: const StandardMessageCodec(),
+            onPlatformViewCreated: (id) {
+              _channel = MethodChannel(
+                'unicode_master_library/native_glyph_view_$id',
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}

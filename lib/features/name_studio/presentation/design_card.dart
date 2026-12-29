@@ -5,7 +5,7 @@ import '../../../core/text_design/design_themes.dart';
 import '../../../core/text_design/design_types.dart';
 import '../../../core/text_design/text_fonts.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/unicode_fonts.dart';
+import '../../../features/classic_pad/presentation/native_unicode_editor.dart';
 import '../../../services/export_formats.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
@@ -36,6 +36,8 @@ class DesignCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final secondary = colorScheme.onSurface.withValues(alpha: 0.7);
     return GlassSurface(
       blurEnabled: false,
       padding: EdgeInsets.zero,
@@ -49,14 +51,11 @@ class DesignCard extends StatelessWidget {
             children: [
               SizedBox(
                 width: double.infinity,
-                child: Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style: unicodeTextStyle(
-                    fontSize: 22,
-                    height: 1.6,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                child: NativeUnicodeText(
+                  text: text,
+                  fontSize: 22,
+                  height: 1.6,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
@@ -67,8 +66,8 @@ class DesignCard extends StatelessWidget {
                       caption,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: secondary,
                         fontSize: 12,
                       ),
                     ),
@@ -155,10 +154,12 @@ Future<DesignAction?> showDesignDetails(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
             children: [
               Center(
-                child: SelectableText(
-                  design.text,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 26, height: 1.6),
+                child: NativeUnicodeText(
+                  text: design.text,
+                  fontSize: 26,
+                  height: 1.6,
+                  maxLines: 4,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 6),

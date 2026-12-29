@@ -143,4 +143,22 @@ void main() {
     await tester.pump();
     expect(find.byType(DesignCard), findsNothing);
   });
+
+  testWidgets('switches to Pro Bio and Free Fire modes', (tester) async {
+    await pumpStudio(tester);
+    expect(find.text('Normal'), findsOneWidget);
+    expect(find.text('Pro Bio'), findsOneWidget);
+    expect(find.text('Free Fire'), findsOneWidget);
+
+    await tester.tap(find.text('Pro Bio'));
+    await tester.pump();
+    expect(find.text('Multi-variant lookalikes'), findsOneWidget);
+    expect(find.byType(DesignCard), findsNWidgets(20));
+
+    await tester.tap(find.text('Free Fire'));
+    await tester.pump();
+    expect(find.text('Copy FF space'), findsOneWidget);
+    expect(find.textContaining('/ 12 slots'), findsOneWidget);
+    expect(find.byType(DesignCard), findsNWidgets(20));
+  });
 }

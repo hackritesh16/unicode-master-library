@@ -8,6 +8,7 @@ import '../../../core/text_design/design_themes.dart';
 import '../../../core/text_design/design_types.dart';
 import '../../../core/text_design/emoji_catalog.dart';
 import '../../../core/text_design/graphemes.dart';
+import '../../../core/text_design/pro_name_engine.dart';
 import '../../../core/text_design/text_fonts.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../services/export_formats.dart';
@@ -38,6 +39,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
   final _customEmojiController = TextEditingController();
 
   int _mode = 0; // 0 = designs, 1 = font styles
+  NameStudioMode _styleMode = NameStudioMode.normal;
   String? _themeId;
   int _count = 20;
   final Set<String> _fontIds = {};
@@ -45,6 +47,8 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
   DecorIntensity _intensity = DecorIntensity.balanced;
   bool _useEmoji = true;
   bool _useMarks = true;
+  bool _useLookalikes = true;
+  bool _useFfInvisibleSpace = true;
   String? _emojiGroupId;
 
   List<GeneratedDesign> _results = const [];
@@ -110,14 +114,42 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
     FocusScope.of(context).unfocus();
     _round++;
     final existing = more ? _results.map((d) => d.text).toSet() : <String>{};
-    final batch = DesignEngine.generate(
-      _request(count: _count, exclude: existing),
-    );
+    final seed = widget.seed;
+    final DesignBatch batch;
+    switch (_styleMode) {
+      case NameStudioMode.normal:
+        batch = DesignEngine.generate(
+          _request(count: _count, exclude: existing),
+        );
+      case NameStudioMode.proBio:
+        batch = ProNameEngine.generateProBio(
+          _controller.text,
+          count: _count,
+          seed: seed == null ? null : seed + _round,
+          useLookalikes: _useLookalikes,
+          useMarks: _useMarks,
+          exclude: existing,
+        );
+      case NameStudioMode.freeFire:
+        batch = ProNameEngine.generateFreeFire(
+          _controller.text,
+          count: _count,
+          seed: seed == null ? null : seed + _round,
+          useInvisibleSpace: _useFfInvisibleSpace,
+          exclude: existing,
+        );
+    }
     setState(() {
       _results = more ? [..._results, ...batch.designs] : batch.designs;
       _notes = batch.notes;
       _generatedFor = DesignEngine.cleanName(_controller.text);
     });
+  }
+
+  void _setStyleMode(NameStudioMode next) {
+    if (_styleMode == next) return;
+    _styleMode = next;
+    _generate();
   }
 
   // ---- storage, copy, share ---------------------------------------------
@@ -444,52 +476,153 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
 
   List<Widget> _designControls(BuildContext context, bool nameChanged) {
     final theme = _themeId == null ? null : DesignThemes.byId(_themeId!);
+    final ffSlots = freeFireSlotCount(_controller.text.trim());
     return [
-      Text('THEME', style: _sectionStyle(context)),
+      Text('STYLE MODE', style: _sectionStyle(context)),
       const SizedBox(height: 8),
-      SizedBox(
-        height: 42,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: DesignThemes.all.length + 1,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (context, index) {
-            if (index == 0) {
-              return ChoiceChip(
-                label: const Text('All themes'),
-                selected: _themeId == null,
-                onSelected: (_) => setState(() => _themeId = null),
-              );
-            }
-            final item = DesignThemes.all[index - 1];
-            return ChoiceChip(
-              label: Text(item.label),
-              selected: _themeId == item.id,
-              onSelected: (_) => setState(() => _themeId = item.id),
-            );
-          },
-        ),
+      SegmentedButton<NameStudioMode>(
+        segments: const [
+          ButtonSegment(
+            value: NameStudioMode.normal,
+            label: Text('Normal'),
+          ),
+          ButtonSegment(
+            value: NameStudioMode.proBio,
+            label: Text('Pro Bio'),
+          ),
+          ButtonSegment(
+            value: NameStudioMode.freeFire,
+            label: Text('Free Fire'),
+          ),
+        ],
+        selected: {_styleMode},
+        onSelectionChanged: (selection) => _setStyleMode(selection.first),
       ),
-      const SizedBox(height: 6),
-      Text(
-        theme?.blurb ?? 'A mix of every theme',
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-      ),
-      const SizedBox(height: 14),
-      GlassSurface(
-        padding: EdgeInsets.zero,
-        child: Theme(
-          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            title: const Text('Customize decoration'),
-            subtitle: const Text('Fonts, emoji, marks, intensity'),
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            children: _customizeChildren(context),
+      const SizedBox(height: 12),
+      if (_styleMode == NameStudioMode.proBio) ...[
+        GlassSurface(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Asymmetric multi-script names with per-letter lookalikes, '
+                'connected underlines (꯭, ᤻) and uneven rare marks.',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Multi-variant lookalikes'),
+                subtitle: const Text('Each letter picks its own Unicode twin'),
+                value: _useLookalikes,
+                onChanged: (v) => setState(() => _useLookalikes = v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Uneven underlines & rare marks'),
+                value: _useMarks,
+                onChanged: (v) => setState(() => _useMarks = v),
+              ),
+            ],
           ),
         ),
-      ),
-      const SizedBox(height: 14),
+        const SizedBox(height: 14),
+      ] else if (_styleMode == NameStudioMode.freeFire) ...[
+        GlassSurface(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Free Fire limit: $ffSlots / $freeFireMaxSlots slots',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: ffSlots <= freeFireMaxSlots
+                            ? AppColors.success
+                            : AppColors.error,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(
+                        const ClipboardData(text: freeFireInvisibleSpace),
+                      );
+                      if (mounted) _toast('Invisible space (U+3164) copied');
+                    },
+                    icon: const Icon(Icons.space_bar_rounded, size: 18),
+                    label: const Text('Copy FF space'),
+                  ),
+                ],
+              ),
+              const Text(
+                'Uses BMP-safe lookalikes (1 slot each) and community-tested '
+                'symbols (꧁꧂, 『』, 亗, ツ, 乡, 父, ×). Server rules vary.',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Use invisible space (U+3164)'),
+                value: _useFfInvisibleSpace,
+                onChanged: (v) => setState(() => _useFfInvisibleSpace = v),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+      ] else ...[
+        Text('THEME', style: _sectionStyle(context)),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 42,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: DesignThemes.all.length + 1,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return ChoiceChip(
+                  label: const Text('All themes'),
+                  selected: _themeId == null,
+                  onSelected: (_) => setState(() => _themeId = null),
+                );
+              }
+              final item = DesignThemes.all[index - 1];
+              return ChoiceChip(
+                label: Text(item.label),
+                selected: _themeId == item.id,
+                onSelected: (_) => setState(() => _themeId = item.id),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          theme?.blurb ?? 'A mix of every theme',
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: 14),
+        GlassSurface(
+          padding: EdgeInsets.zero,
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              title: const Text('Customize decoration'),
+              subtitle: const Text('Fonts, emoji, marks, intensity'),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              children: _customizeChildren(context),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+      ],
       Text('NUMBER OF DESIGNS', style: _sectionStyle(context)),
       const SizedBox(height: 8),
       SegmentedButton<int>(

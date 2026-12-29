@@ -1,0 +1,66 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:unicode_master_library/core/text_design/pro_name_engine.dart';
+
+void main() {
+  test('Pro Bio generates unique asymmetric multi-script names', () {
+    final batch = ProNameEngine.generateProBio(
+      'NK Ritesh',
+      count: 20,
+      seed: 42,
+    );
+    expect(batch.designs.length, 20);
+    final texts = batch.designs.map((d) => d.text).toSet();
+    expect(texts.length, 20);
+    // At least one design should carry a connected underline (U+ABED / U+193B).
+    expect(
+      batch.designs.any(
+        (d) => d.text.contains('\uABED') || d.text.contains('\u193B'),
+      ),
+      isTrue,
+    );
+  });
+
+  test('Free Fire stays within 12 UTF-16 slots and avoids normal spaces', () {
+    final batch = ProNameEngine.generateFreeFire(
+      'NK Op',
+      count: 20,
+      seed: 7,
+      useInvisibleSpace: true,
+    );
+    expect(batch.designs.length, 20);
+    final texts = batch.designs.map((d) => d.text).toSet();
+    expect(texts.length, 20);
+    for (final d in batch.designs) {
+      expect(
+        freeFireSlotCount(d.text),
+        lessThanOrEqualTo(freeFireMaxSlots),
+        reason: 'Exceeded 12 slots: ${d.text}',
+      );
+      expect(d.text.contains(' '), isFalse, reason: 'Normal space in ${d.text}');
+    }
+  });
+
+  test('Free Fire warns honestly when input exceeds 12 slots', () {
+    final batch = ProNameEngine.generateFreeFire(
+      'SuperLongPlayerName',
+      count: 5,
+      seed: 3,
+    );
+    expect(batch.notes.any((n) => n.contains('12 slots')), isTrue);
+  });
+
+  test('same seed is deterministic for Pro Bio and Free Fire', () {
+    final a = ProNameEngine.generateProBio('Ritesh', count: 5, seed: 99);
+    final b = ProNameEngine.generateProBio('Ritesh', count: 5, seed: 99);
+    expect(
+      a.designs.map((d) => d.text).toList(),
+      b.designs.map((d) => d.text).toList(),
+    );
+    final c = ProNameEngine.generateFreeFire('Ritesh', count: 5, seed: 99);
+    final d = ProNameEngine.generateFreeFire('Ritesh', count: 5, seed: 99);
+    expect(
+      c.designs.map((d) => d.text).toList(),
+      d.designs.map((d) => d.text).toList(),
+    );
+  });
+}

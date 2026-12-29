@@ -2,6 +2,7 @@ package __PACKAGE__
 
 import android.content.Context
 import android.graphics.Typeface
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -62,6 +63,12 @@ private class NativeUnicodeGlyphView(
         val color = (params["color"] as? Number)?.toInt()
         if (color != null) {
             textView.setTextColor(color)
+        }
+        val maxLines = (params["maxLines"] as? Number)?.toInt()
+        if (maxLines != null) {
+            textView.isSingleLine = maxLines == 1
+            textView.maxLines = maxLines
+            textView.ellipsize = TextUtils.TruncateAt.END
         }
     }
 
