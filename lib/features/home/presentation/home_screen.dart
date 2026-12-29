@@ -24,13 +24,6 @@ class HomeScreen extends ConsumerWidget {
       bool push,
     })>[
       (
-        title: strings.cardExplorerTitle,
-        subtitle: strings.cardExplorerSubtitle,
-        icon: Icons.search_rounded,
-        route: '/explorer',
-        push: false,
-      ),
-      (
         title: strings.cardBlocksTitle,
         subtitle: strings.cardBlocksSubtitle,
         icon: Icons.grid_view_rounded,
@@ -91,7 +84,7 @@ class HomeScreen extends ConsumerWidget {
           GlassSurface(
             padding: const EdgeInsets.all(20),
             radius: 24,
-            blurSigma: 26,
+            blurEnabled: false,
             tint: AppColors.primary.withValues(alpha: isDark ? 0.38 : 0.85),
             borderColor: const Color(0x73FFFFFF),
             child: Column(
@@ -134,6 +127,7 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: GlassSurface(
                 padding: EdgeInsets.zero,
+                blurEnabled: false,
                 child: ListTile(
                   onTap: () => action.push
                       ? context.push(action.route)

@@ -204,6 +204,7 @@ class _CustomCollectionsScreenState
                   itemBuilder: (context, index) {
                     final collection = _collections[index];
                     return GlassSurface(
+                      blurEnabled: false,
                       padding: const EdgeInsets.all(14),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

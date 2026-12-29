@@ -158,7 +158,15 @@ void main() {
     await tester.tap(find.text('Free Fire'));
     await tester.pump();
     expect(find.text('Copy FF space'), findsOneWidget);
+    expect(find.text('Boss'), findsOneWidget);
+    expect(find.text('King'), findsOneWidget);
+    expect(find.text('Attitude'), findsOneWidget);
+    expect(find.text('Girl'), findsOneWidget);
     expect(find.textContaining('/ 12 slots'), findsOneWidget);
+    expect(find.byType(DesignCard), findsNWidgets(20));
+
+    await tester.tap(find.text('King'));
+    await tester.pump();
     expect(find.byType(DesignCard), findsNWidgets(20));
   });
 }

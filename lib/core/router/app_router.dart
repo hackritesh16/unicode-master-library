@@ -6,7 +6,6 @@ import '../../features/composer/presentation/composer_screen.dart';
 import '../../features/combining/presentation/combining_lab_screen.dart';
 import '../../features/explorer/presentation/block_characters_screen.dart';
 import '../../features/explorer/presentation/blocks_screen.dart';
-import '../../features/explorer/presentation/explorer_screen.dart';
 import '../../features/favorites/presentation/library_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/name_studio/presentation/name_studio_screen.dart';
@@ -64,7 +63,6 @@ GoRouter createRouter() {
             AppShell(navigationShell: navigationShell),
         branches: [
           _branch('/home', const HomeScreen()),
-          _branch('/explorer', const ExplorerScreen()),
           _branch('/studio', const NameStudioScreen()),
           _branch('/composer', const ClassicPadScreen()),
           _branch('/library', const LibraryScreen()),

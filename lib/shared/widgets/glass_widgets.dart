@@ -128,7 +128,7 @@ class GlassSurface extends StatelessWidget {
     this.padding = const EdgeInsets.all(12),
     this.radius = 18,
     this.blurEnabled = true,
-    this.blurSigma = 24,
+    this.blurSigma = 14,
     this.tint,
     this.borderColor,
   });
@@ -263,7 +263,8 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       padding: EdgeInsets.zero,
       radius: 0,
       blurEnabled: blurEnabled,
-      tint: isDark ? const Color(0x660B0B18) : const Color(0xCCF8FAFC),
+      blurSigma: 12,
+      tint: isDark ? const Color(0x880B0B18) : const Color(0xDCF8FAFC),
       borderColor: isDark ? Colors.white10 : const Color(0x66CBD5E1),
       child: AppBar(
         title: title,
@@ -309,7 +310,7 @@ class GlassButton extends StatelessWidget {
       child: GlassSurface(
         padding: EdgeInsets.zero,
         radius: 14,
-        blurSigma: 16,
+        blurEnabled: false,
         tint: baseTint,
         borderColor: border,
         child: InkWell(

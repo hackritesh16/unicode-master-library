@@ -5,6 +5,7 @@ import '../../../core/text_design/design_themes.dart';
 import '../../../core/text_design/design_types.dart';
 import '../../../core/text_design/text_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../features/classic_pad/presentation/native_unicode_editor.dart';
 import '../../../services/export_formats.dart';
 import '../../../shared/widgets/glass_widgets.dart';
@@ -24,12 +25,14 @@ class DesignCard extends StatelessWidget {
     super.key,
     this.onDetails,
     this.hasCaution = false,
+    this.useNativeText = false,
   });
 
   final String text;
   final String caption;
   final bool isFavorite;
   final bool hasCaution;
+  final bool useNativeText;
   final VoidCallback onCopy;
   final VoidCallback onFavorite;
   final VoidCallback? onDetails;
@@ -51,12 +54,23 @@ class DesignCard extends StatelessWidget {
             children: [
               SizedBox(
                 width: double.infinity,
-                child: NativeUnicodeText(
-                  text: text,
-                  fontSize: 22,
-                  height: 1.6,
-                  color: colorScheme.onSurface,
-                ),
+                child: useNativeText
+                    ? NativeUnicodeText(
+                        text: text,
+                        fontSize: 22,
+                        height: 1.6,
+                        color: colorScheme.onSurface,
+                      )
+                    : Text(
+                        text,
+                        textAlign: TextAlign.center,
+                        style: unicodeTextStyle(
+                          fontSize: 22,
+                          height: 1.6,
+                          color: colorScheme.onSurface,
+                          fallback: fallbackForCluster(text),
+                        ),
+                      ),
               ),
               const SizedBox(height: 6),
               Row(

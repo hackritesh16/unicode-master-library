@@ -40,6 +40,8 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
 
   int _mode = 0; // 0 = designs, 1 = font styles
   NameStudioMode _styleMode = NameStudioMode.normal;
+  FreeFireStyle _ffStyle = FreeFireStyle.all;
+  bool _nativeCardPreview = false;
   String? _themeId;
   int _count = 20;
   final Set<String> _fontIds = {};
@@ -136,6 +138,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
           count: _count,
           seed: seed == null ? null : seed + _round,
           useInvisibleSpace: _useFfInvisibleSpace,
+          style: _ffStyle,
           exclude: existing,
         );
     }
@@ -399,6 +402,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
                   text: design.text,
                   caption: designCaption(design),
                   hasCaution: design.hasCautions,
+                  useNativeText: _nativeCardPreview,
                   isFavorite: _favoriteTexts.contains(design.text),
                   onCopy: () => _copy(design.text, _designKind),
                   onFavorite: () => _toggleFavorite(design.text, _designKind),
@@ -501,6 +505,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
       const SizedBox(height: 12),
       if (_styleMode == NameStudioMode.proBio) ...[
         GlassSurface(
+          blurEnabled: false,
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,12 +530,21 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
                 value: _useMarks,
                 onChanged: (v) => setState(() => _useMarks = v),
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Native preview in cards (slower scroll)'),
+                subtitle: const Text('Tap any card → Details for box-free view'),
+                value: _nativeCardPreview,
+                onChanged: (v) => setState(() => _nativeCardPreview = v),
+              ),
             ],
           ),
         ),
         const SizedBox(height: 14),
       ] else if (_styleMode == NameStudioMode.freeFire) ...[
         GlassSurface(
+          blurEnabled: false,
           padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,9 +575,25 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
                 ],
               ),
               const Text(
-                'Uses BMP-safe lookalikes (1 slot each) and community-tested '
-                'symbols (꧁꧂, 『』, 亗, ツ, 乡, 父, ×). Server rules vary.',
+                'NickFinder-inspired Boss, King, Attitude & Girl frames with '
+                'BMP-safe lookalikes (1 slot each). Server rules vary.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  for (final item in FreeFireStyle.values)
+                    ChoiceChip(
+                      label: Text(item.label),
+                      selected: _ffStyle == item,
+                      onSelected: (_) {
+                        setState(() => _ffStyle = item);
+                        _generate();
+                      },
+                    ),
+                ],
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -609,6 +639,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
         ),
         const SizedBox(height: 14),
         GlassSurface(
+          blurEnabled: false,
           padding: EdgeInsets.zero,
           child: Theme(
             data: Theme.of(context).copyWith(dividerColor: Colors.transparent),

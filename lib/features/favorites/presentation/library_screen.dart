@@ -5,11 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../providers/app_settings_provider.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../services/share_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
-import '../../classic_pad/presentation/native_unicode_editor.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -213,17 +213,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           itemBuilder: (context, index) {
                             final entry = entries[index];
                             return GlassSurface(
+                              blurEnabled: false,
                               padding: EdgeInsets.zero,
                               child: ListTile(
                                 onTap: () => _copy(entry, strings),
                                 title: Text(entry.title),
-                                subtitle: NativeUnicodeText(
-                                  text: entry.content,
-                                  fontSize: 15,
+                                subtitle: Text(
+                                  entry.content,
                                   maxLines: 2,
-                                  height: 1.4,
-                                  textAlign: TextAlign.start,
-                                  color: secondaryText,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: unicodeTextStyle(
+                                    fontSize: 15,
+                                    height: 1.4,
+                                    color: secondaryText,
+                                    fallback:
+                                        fallbackForCluster(entry.content),
+                                  ),
                                 ),
                                 leading: Icon(
                                   entry.kind == 'symbol'

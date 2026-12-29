@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../providers/app_settings_provider.dart';
 import 'glass_widgets.dart';
 
-/// Scaffold with the bottom navigation bar shared by the six main sections.
+/// Scaffold with the bottom navigation bar shared by the five main sections.
+///
+/// Wrapping in [PopScope] prevents Android's Back button from exiting the app
+/// directly while viewing a non-Home tab — Back navigates to Home first.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -20,11 +23,6 @@ class AppShell extends ConsumerWidget {
         icon: const Icon(Icons.home_outlined),
         selectedIcon: const Icon(Icons.home_rounded),
         label: strings.navHome,
-      ),
-      NavigationDestination(
-        icon: const Icon(Icons.explore_outlined),
-        selectedIcon: const Icon(Icons.explore_rounded),
-        label: strings.navExplorer,
       ),
       NavigationDestination(
         icon: const Icon(Icons.auto_awesome_outlined),
@@ -48,22 +46,31 @@ class AppShell extends ConsumerWidget {
       ),
     ];
 
-    return Scaffold(
-      extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-        child: GlassSurface(
-          padding: EdgeInsets.zero,
-          radius: 26,
-          blurSigma: 28,
-          tint: isDark ? const Color(0x6614141F) : const Color(0xCCF8FAFC),
-          child: NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            destinations: destinations,
-            onDestinationSelected: (index) => navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
+    return PopScope(
+      canPop: navigationShell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (navigationShell.currentIndex != 0) {
+          navigationShell.goBranch(0);
+        }
+      },
+      child: Scaffold(
+        extendBody: true,
+        body: navigationShell,
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          child: GlassSurface(
+            padding: EdgeInsets.zero,
+            radius: 26,
+            blurSigma: 14,
+            tint: isDark ? const Color(0x8814141F) : const Color(0xDCF8FAFC),
+            child: NavigationBar(
+              selectedIndex: navigationShell.currentIndex,
+              destinations: destinations,
+              onDestinationSelected: (index) => navigationShell.goBranch(
+                index,
+                initialLocation: index == navigationShell.currentIndex,
+              ),
             ),
           ),
         ),

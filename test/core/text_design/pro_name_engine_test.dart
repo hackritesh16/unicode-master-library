@@ -63,4 +63,23 @@ void main() {
       d.designs.map((d) => d.text).toList(),
     );
   });
+
+  test('every Free Fire style respects 12-slot cap for short names', () {
+    for (final style in FreeFireStyle.values) {
+      final batch = ProNameEngine.generateFreeFire(
+        'NK',
+        count: 15,
+        seed: 12,
+        style: style,
+      );
+      expect(batch.designs.length, 15, reason: style.name);
+      for (final d in batch.designs) {
+        expect(
+          freeFireSlotCount(d.text),
+          lessThanOrEqualTo(freeFireMaxSlots),
+          reason: '${style.name}: ${d.text}',
+        );
+      }
+    }
+  });
 }
