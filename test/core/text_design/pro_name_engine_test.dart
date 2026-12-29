@@ -2,22 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unicode_master_library/core/text_design/pro_name_engine.dart';
 
 void main() {
-  test('Pro Bio generates unique asymmetric multi-script names', () {
+  test('Pro Bio uses diverse original styles and supports custom floating tag', () {
     final batch = ProNameEngine.generateProBio(
       'NK Ritesh',
       count: 20,
       seed: 42,
+      floatingTag: 'king',
     );
     expect(batch.designs.length, 20);
     final texts = batch.designs.map((d) => d.text).toSet();
     expect(texts.length, 20);
-    // At least one design should carry a connected underline (U+ABED / U+193B).
-    expect(
-      batch.designs.any(
-        (d) => d.text.contains('\uABED') || d.text.contains('\u193B'),
-      ),
-      isTrue,
-    );
+    // Floating tag renders in superscript letters inside line-art designs.
+    expect(batch.designs.any((d) => d.text.contains('ᵏ')), isTrue);
+    // Must NOT stamp the owner's old example prefix/suffix on every output.
+    expect(batch.designs.every((d) => d.text.contains('🌾')), isFalse);
   });
 
   test('Free Fire stays within 12 UTF-16 slots and avoids normal spaces', () {

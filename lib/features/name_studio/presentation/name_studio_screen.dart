@@ -37,6 +37,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
 
   late final TextEditingController _controller;
   final _customEmojiController = TextEditingController();
+  final _floatingTagController = TextEditingController();
 
   int _mode = 0; // 0 = designs, 1 = font styles
   NameStudioMode _styleMode = NameStudioMode.normal;
@@ -76,6 +77,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
   void dispose() {
     _controller.dispose();
     _customEmojiController.dispose();
+    _floatingTagController.dispose();
     super.dispose();
   }
 
@@ -130,6 +132,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
           seed: seed == null ? null : seed + _round,
           useLookalikes: _useLookalikes,
           useMarks: _useMarks,
+          floatingTag: _floatingTagController.text,
           exclude: existing,
         );
       case NameStudioMode.freeFire:
@@ -511,9 +514,21 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Asymmetric multi-script names with per-letter lookalikes, '
-                'connected underlines (꯭, ᤻) and uneven rare marks.',
+                '8 original styles: floating small tag on line, arrow clash, '
+                'boxed hero letter, dotted line art, bridges & uneven marks.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                key: const Key('pro-floating-tag-field'),
+                controller: _floatingTagController,
+                maxLength: 16,
+                decoration: const InputDecoration(
+                  labelText: 'Floating tag above line (optional)',
+                  hintText: 'e.g. cute, king, meri maa',
+                  counterText: '',
+                  isDense: true,
+                ),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
