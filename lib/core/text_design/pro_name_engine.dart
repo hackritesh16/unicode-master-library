@@ -43,7 +43,7 @@ enum FreeFireLetterStyle {
   auto('Auto'),
   smallCaps('Small Caps'),
   cherokee('Cherokee'),
-  exotic('Exotic'),
+  exotic('Exotic Mix'),
   superTail('Super'),
   strike('Strike'),
   spaced('Spaced'),

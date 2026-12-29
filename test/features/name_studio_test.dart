@@ -166,6 +166,7 @@ void main() {
     expect(find.text('Clan'), findsOneWidget);
     expect(find.text('Exotic'), findsOneWidget);
     expect(find.text('Cherokee'), findsOneWidget);
+    expect(find.text('Exotic Mix'), findsOneWidget);
     expect(find.textContaining('/ 12 slots'), findsOneWidget);
     expect(find.byType(DesignCard), findsNWidgets(20));
 
