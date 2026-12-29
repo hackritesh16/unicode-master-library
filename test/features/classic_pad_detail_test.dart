@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unicode_master_library/core/theme/unicode_fonts.dart';
 import 'package:unicode_master_library/features/classic_pad/data/pad_store.dart';
+import 'package:unicode_master_library/features/classic_pad/domain/pad_logic.dart';
 import 'package:unicode_master_library/features/classic_pad/presentation/pad_detail_sheet.dart';
 import 'package:unicode_master_library/features/classic_pad/presentation/pad_grid.dart';
 
@@ -123,5 +124,41 @@ void main() {
     final legacy = PadSettings.fromJson(const {});
     expect(legacy.useDeviceFont, isFalse);
     expect(legacy.multiline, isFalse);
+  });
+
+  testWidgets('PadGrid renders visible U+ABED mark preview and inserts exact char',
+      (tester) async {
+    String? inserted;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: PadGrid(
+            itemCount: 2,
+            itemAt: (i) => ['\u{1D42D}', '\uABED'][i],
+            columns: 4,
+            listMode: false,
+            onInsert: (value) => inserted = value,
+            onDetail: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(isCombiningMarkValue('\uABED'), isTrue);
+    expect(isCombiningMarkValue('\u{1D42D}'), isFalse);
+    expect(find.byKey(const Key('mark-preview-ABED')), findsOneWidget);
+    expect(find.text('ABED'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('mark-preview-ABED')));
+    expect(inserted, '\uABED');
+  });
+
+  test('fallbackForMarkOnDottedCircle keeps dotted circle font before script font', () {
+    final chain = fallbackForMarkOnDottedCircle('\uABE5');
+    final symbolsIndex = chain.indexOf('Noto Sans Symbols 2');
+    final robotoIndex = chain.indexOf('Roboto');
+    final scriptIndex = chain.indexOf('Noto Sans Meetei Mayek');
+    expect(symbolsIndex, 0);
+    expect(robotoIndex, lessThan(scriptIndex));
   });
 }

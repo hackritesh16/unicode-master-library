@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../core/unicode/code_point.dart';
 import '../../../database/pad_repository.dart';
 import '../../../database/unicode_explorer_repository.dart';
 import '../../../database/unicode_library_repository.dart';
 import '../../../providers/unicode_db_provider.dart';
 import '../../../providers/unicode_library_provider.dart';
+import '../../../shared/widgets/combining_mark_glyph.dart';
 import '../data/pad_store.dart';
 import '../domain/pad_logic.dart';
 import 'pad_grid.dart';
@@ -368,7 +370,22 @@ class _CodeInputTabState extends State<CodeInputTab>
         const SizedBox(height: 12),
         if (value != null)
           ListTile(
-            leading: Text(padGlyph(value), style: const TextStyle(fontSize: 32)),
+            leading: isCombiningMarkValue(value)
+                ? CombiningMarkGlyph(
+                    value: value,
+                    size: 32,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    useDeviceFont: widget.pad.settings.useDeviceFont,
+                  )
+                : Text(
+                    padGlyph(value),
+                    style: unicodeTextStyle(
+                      fontSize: 32,
+                      color: Theme.of(context).colorScheme.onSurface,
+                      useDeviceFont: widget.pad.settings.useDeviceFont,
+                      fallback: fallbackForCluster(value),
+                    ),
+                  ),
             title: Text(formatCodePoint(cp!)),
             trailing: FilledButton(
               onPressed: () => widget.pad.onInsert(value),

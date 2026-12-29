@@ -7,6 +7,7 @@ import '../../../core/text_design/name_blueprint.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../services/share_service.dart';
+import '../../../shared/widgets/combining_mark_glyph.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 import '../../classic_pad/presentation/native_unicode_editor.dart';
 
@@ -293,13 +294,10 @@ class _LetterDesignerSheetState extends State<_LetterDesignerSheet> {
                     ),
                     for (final u in BlueprintPools.underlines)
                       ChoiceChip(
-                        label: Text(
-                          '\u25CC$u',
-                          style: unicodeTextStyle(
-                            fontSize: 18,
-                            color: colorScheme.onSurface,
-                            fallback: fallbackForCluster(u),
-                          ),
+                        label: CombiningMarkGlyph(
+                          value: u,
+                          size: 22,
+                          color: colorScheme.onSurface,
                         ),
                         selected: selected.underline == u,
                         onSelected: (_) => _updateSelected(
@@ -331,13 +329,10 @@ class _LetterDesignerSheetState extends State<_LetterDesignerSheet> {
                     ),
                     for (final m in BlueprintPools.accents)
                       ChoiceChip(
-                        label: Text(
-                          '\u25CC$m',
-                          style: unicodeTextStyle(
-                            fontSize: 18,
-                            color: colorScheme.onSurface,
-                            fallback: fallbackForCluster(m),
-                          ),
+                        label: CombiningMarkGlyph(
+                          value: m,
+                          size: 22,
+                          color: colorScheme.onSurface,
                         ),
                         selected: selected.mark == m,
                         onSelected: (_) => _updateSelected(

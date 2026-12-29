@@ -73,6 +73,23 @@ List<String> fallbackForCluster(String cluster) {
   ];
 }
 
+/// Fallback chain for a combining mark rendered on a dotted circle
+/// (`U+25CC`). Ensures `U+25CC` resolves via `Noto Sans Symbols 2` / `Roboto`
+/// while keeping the mark's own script font immediately behind it so a rare
+/// script font without `U+25CC` cannot hide the dotted circle.
+List<String> fallbackForMarkOnDottedCircle(String mark) {
+  final baseFirst = fallbackForCluster('\u25CC').first;
+  final markPreferred = fallbackForCluster(mark).first;
+  return <String>[
+    baseFirst,
+    if (baseFirst != 'Roboto') 'Roboto',
+    if (markPreferred != baseFirst && markPreferred != 'Roboto') markPreferred,
+    ...unicodeFontFallback.where(
+      (f) => f != baseFirst && f != 'Roboto' && f != markPreferred,
+    ),
+  ];
+}
+
 /// Builds a [TextStyle] tuned for rendering arbitrary Unicode characters with
 /// maximum fallback coverage. When [useDeviceFont] is true, the phone's theme
 /// font is tried first while still keeping [unicodeFontFallback] behind it.

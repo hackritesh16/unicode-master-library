@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/text_design/style_palette.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
+import '../../../shared/widgets/combining_mark_glyph.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
 class StylePaletteScreen extends StatefulWidget {
@@ -101,14 +102,25 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(
-                                  entry.preview,
-                                  style: unicodeTextStyle(
-                                    fontSize: 30,
-                                    color: Theme.of(context).colorScheme.onSurface,
-                                    fallback: fallbackForCluster(entry.value),
-                                  ),
-                                ),
+                                entry.isCombiningMark
+                                    ? CombiningMarkGlyph(
+                                        value: entry.value,
+                                        size: 34,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface,
+                                      )
+                                    : Text(
+                                        entry.preview,
+                                        style: unicodeTextStyle(
+                                          fontSize: 30,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                          fallback:
+                                              fallbackForCluster(entry.value),
+                                        ),
+                                      ),
                                 const SizedBox(height: 6),
                                 Text(entry.name,
                                   maxLines: 2,

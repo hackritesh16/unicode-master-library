@@ -143,6 +143,10 @@ class CodePointRuns {
 final _mark = RegExp(r'^\p{M}', unicode: true);
 final _invisible = RegExp(r'^[\p{Cc}\p{Cf}\p{Z}]+$', unicode: true);
 
+/// True when [value] is a single Unicode combining mark (`Mn`, `Mc`, or `Me`).
+bool isCombiningMarkValue(String value) =>
+    value.runes.length == 1 && _mark.hasMatch(value);
+
 /// What to draw on a key for [value]: marks sit on a dotted circle and
 /// invisible characters show their code point.
 String padGlyph(String value) {
