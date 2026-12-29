@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'combining_marks.dart';
 import 'design_types.dart';
 import 'graphemes.dart';
 import 'lookalikes.dart';
@@ -201,11 +202,10 @@ abstract final class ProNameEngine {
                 ..sort())
               : const [],
           warnings: const [
-            DesignWarning(
-              level: WarningLevel.caution,
-              message:
-                  'Pro Bio uses rare multi-script marks. Some older apps or '
-                  'games may display boxes or simplify placement.',
+            CompatibilityWarning(
+              WarningLevel.caution,
+              'Pro Bio uses rare multi-script marks. Some older apps or '
+              'games may display boxes or simplify placement.',
             ),
           ],
         ),
@@ -348,17 +348,16 @@ abstract final class ProNameEngine {
           fontIds: const ['plain'],
           markCodePoints: const [],
           warnings: [
-            DesignWarning(
-              level: fits ? WarningLevel.info : WarningLevel.caution,
-              message: fits
+            CompatibilityWarning(
+              fits ? WarningLevel.info : WarningLevel.caution,
+              fits
                   ? '$slots/$freeFireMaxSlots Free Fire slots · BMP-safe symbols.'
                   : '$slots/$freeFireMaxSlots slots — exceeds Free Fire limit.',
             ),
-            const DesignWarning(
-              level: WarningLevel.info,
-              message:
-                  'Uses single-slot Unicode lookalikes and U+3164 invisible '
-                  'space. Exact acceptance depends on your game server/region.',
+            const CompatibilityWarning(
+              WarningLevel.info,
+              'Uses single-slot Unicode lookalikes and U+3164 invisible '
+              'space. Exact acceptance depends on your game server/region.',
             ),
           ],
         ),
