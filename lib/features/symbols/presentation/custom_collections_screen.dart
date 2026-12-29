@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../core/unicode/code_point.dart';
 import '../../../providers/app_settings_provider.dart';
 import '../../../services/share_service.dart';
@@ -317,7 +318,11 @@ class _CustomCollectionsScreenState
                                 return InputChip(
                                   label: Text(
                                     item,
-                                    style: const TextStyle(fontSize: 18),
+                                    style: unicodeTextStyle(
+                                      fontSize: 18,
+                                      color: colorScheme.onSurface,
+                                      fallback: fallbackForCluster(item),
+                                    ),
                                   ),
                                   onPressed: () => _copy(item, strings),
                                   onDeleted: () async {

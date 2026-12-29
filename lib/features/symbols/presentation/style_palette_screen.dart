@@ -101,8 +101,14 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text(entry.preview,
-                                    style: unicodeTextStyle(fontSize: 30)),
+                                Text(
+                                  entry.preview,
+                                  style: unicodeTextStyle(
+                                    fontSize: 30,
+                                    color: Theme.of(context).colorScheme.onSurface,
+                                    fallback: fallbackForCluster(entry.value),
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 Text(entry.name,
                                   maxLines: 2,

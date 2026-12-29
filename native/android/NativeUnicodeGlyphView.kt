@@ -70,6 +70,11 @@ private class NativeUnicodeGlyphView(
             textView.maxLines = maxLines
             textView.ellipsize = TextUtils.TruncateAt.END
         }
+        when (params["align"] as? String) {
+            "start" -> textView.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            "end" -> textView.gravity = Gravity.CENTER_VERTICAL or Gravity.END
+            "center" -> textView.gravity = Gravity.CENTER
+        }
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

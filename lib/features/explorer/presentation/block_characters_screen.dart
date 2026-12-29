@@ -9,6 +9,7 @@ import '../../../core/unicode/code_point_class.dart';
 import '../../../database/unicode_explorer_repository.dart';
 import '../../../providers/unicode_library_provider.dart';
 import '../../../shared/widgets/glass_widgets.dart';
+import '../../classic_pad/presentation/native_unicode_editor.dart';
 
 /// Text to draw for [entry], or null when the character cannot be shown.
 ///
@@ -343,6 +344,7 @@ class _CharacterTile extends StatelessWidget {
                           style: unicodeTextStyle(
                             fontSize: 34,
                             color: Theme.of(context).colorScheme.onSurface,
+                            fallback: fallbackForCluster(glyph),
                           ),
                         ),
                 ),
@@ -415,11 +417,12 @@ class _CharacterSheet extends StatelessWidget {
             Center(
               child: glyph == null
                   ? const Icon(Icons.visibility_off_outlined, size: 56)
-                  : Text(
-                      glyph,
-                      style: unicodeTextStyle(
-                        fontSize: 64,
-                        height: 1.2,
+                  : SizedBox(
+                      width: 96,
+                      height: 96,
+                      child: NativeUnicodeGlyph(
+                        text: glyph,
+                        fontSize: 56,
                         color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),

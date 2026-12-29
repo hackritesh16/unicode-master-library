@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../core/unicode/code_point.dart';
 import '../../../shared/widgets/glass_widgets.dart';
+import '../../classic_pad/presentation/native_unicode_editor.dart';
 
 /// Interactive sandbox for learning how Unicode combining marks affect text.
 class CombiningLabScreen extends StatefulWidget {
@@ -101,14 +103,13 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
                       fontWeight: FontWeight.w700,
                     )),
                 const SizedBox(height: 14),
-                SelectableText(
-                  _result.isEmpty ? ' ' : _result,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 54,
-                    height: 1.5,
-                    color: AppColors.textPrimary,
-                  ),
+                NativeUnicodeText(
+                  text: _result.isEmpty ? ' ' : _result,
+                  fontSize: 54,
+                  height: 1.5,
+                  maxLines: 2,
+                  selectable: true,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -221,8 +222,14 @@ class _MarkGroup extends StatelessWidget {
                     color: AppColors.background,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(mark.glyph,
-                      style: const TextStyle(fontSize: 25)),
+                  child: Text(
+                    mark.glyph,
+                    style: unicodeTextStyle(
+                      fontSize: 25,
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fallback: fallbackForCluster(mark.glyph),
+                    ),
+                  ),
                 ),
                 title: Text(mark.name),
                 subtitle: Text(

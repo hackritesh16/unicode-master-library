@@ -9,6 +9,7 @@ import '../../../providers/app_settings_provider.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../services/share_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
+import '../../classic_pad/presentation/native_unicode_editor.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -216,11 +217,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               child: ListTile(
                                 onTap: () => _copy(entry, strings),
                                 title: Text(entry.title),
-                                subtitle: Text(
-                                  entry.content,
+                                subtitle: NativeUnicodeText(
+                                  text: entry.content,
+                                  fontSize: 15,
                                   maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: secondaryText),
+                                  height: 1.4,
+                                  textAlign: TextAlign.start,
+                                  color: secondaryText,
                                 ),
                                 leading: Icon(
                                   entry.kind == 'symbol'

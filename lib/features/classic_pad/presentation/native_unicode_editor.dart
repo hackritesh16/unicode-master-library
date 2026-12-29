@@ -335,6 +335,9 @@ class NativeUnicodeText extends StatefulWidget {
     required this.color,
     this.maxLines = 3,
     this.height = 1.5,
+    this.fontWeight,
+    this.textAlign = TextAlign.center,
+    this.selectable = false,
     this.useNative = true,
     super.key,
   });
@@ -344,6 +347,9 @@ class NativeUnicodeText extends StatefulWidget {
   final Color color;
   final int maxLines;
   final double height;
+  final FontWeight? fontWeight;
+  final TextAlign textAlign;
+  final bool selectable;
   final bool useNative;
 
   @override
@@ -359,7 +365,8 @@ class _NativeUnicodeTextState extends State<NativeUnicodeText> {
     if (oldWidget.text != widget.text ||
         oldWidget.fontSize != widget.fontSize ||
         oldWidget.color != widget.color ||
-        oldWidget.maxLines != widget.maxLines) {
+        oldWidget.maxLines != widget.maxLines ||
+        oldWidget.textAlign != widget.textAlign) {
       _channel?.invokeMethod<void>('update', _params());
     }
   }
@@ -370,26 +377,43 @@ class _NativeUnicodeTextState extends State<NativeUnicodeText> {
     super.dispose();
   }
 
+  String get _alignName => switch (widget.textAlign) {
+        TextAlign.start || TextAlign.left => 'start',
+        TextAlign.end || TextAlign.right => 'end',
+        _ => 'center',
+      };
+
   Map<String, Object?> _params() => {
         'text': widget.text,
         'fontSize': widget.fontSize,
         'color': widget.color.toARGB32(),
         'maxLines': widget.maxLines,
+        'align': _alignName,
       };
 
   @override
   Widget build(BuildContext context) {
     if (!widget.useNative || !isNativeAndroidTextAvailable) {
+      final style = unicodeTextStyle(
+        fontSize: widget.fontSize,
+        height: widget.height,
+        color: widget.color,
+        fontWeight: widget.fontWeight,
+      );
+      if (widget.selectable) {
+        return SelectableText(
+          widget.text,
+          textAlign: widget.textAlign,
+          maxLines: widget.maxLines,
+          style: style,
+        );
+      }
       return Text(
         widget.text,
-        textAlign: TextAlign.center,
+        textAlign: widget.textAlign,
         maxLines: widget.maxLines,
         overflow: TextOverflow.ellipsis,
-        style: unicodeTextStyle(
-          fontSize: widget.fontSize,
-          height: widget.height,
-          color: widget.color,
-        ),
+        style: style,
       );
     }
 
@@ -398,11 +422,12 @@ class _NativeUnicodeTextState extends State<NativeUnicodeText> {
         final maxWidth = constraints.hasBoundedWidth && constraints.maxWidth > 0
             ? constraints.maxWidth
             : 320.0;
-        final approxCharsPerLine = (maxWidth / (widget.fontSize * 0.72)).clamp(8, 60);
+        final approxCharsPerLine =
+            (maxWidth / (widget.fontSize * 0.72)).clamp(8, 60);
         final estLines = (widget.text.characters.length / approxCharsPerLine)
             .ceil()
             .clamp(1, widget.maxLines);
-        final boxHeight = estLines * widget.fontSize * 1.8 + 14;
+        final boxHeight = estLines * widget.fontSize * 1.75 + 10;
         return SizedBox(
           width: double.infinity,
           height: boxHeight,

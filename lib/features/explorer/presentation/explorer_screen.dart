@@ -8,6 +8,7 @@ import '../../../core/theme/unicode_fonts.dart';
 import '../../../database/unicode_explorer_repository.dart';
 import '../../../providers/unicode_db_provider.dart';
 import '../../../shared/widgets/glass_widgets.dart';
+import '../../classic_pad/presentation/native_unicode_editor.dart';
 
 class ExplorerScreen extends ConsumerStatefulWidget {
   const ExplorerScreen({super.key});
@@ -239,6 +240,7 @@ class _CharacterTile extends StatelessWidget {
                     style: unicodeTextStyle(
                       fontSize: 34,
                       color: Theme.of(context).colorScheme.onSurface,
+                      fallback: fallbackForCluster(glyph),
                     ),
                   ),
                 ),
@@ -294,11 +296,12 @@ class _CharacterDetails extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Text(
-                glyph,
-                style: unicodeTextStyle(
-                  fontSize: 64,
-                  height: 1.2,
+              child: SizedBox(
+                width: 96,
+                height: 96,
+                child: NativeUnicodeGlyph(
+                  text: glyph,
+                  fontSize: 56,
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),

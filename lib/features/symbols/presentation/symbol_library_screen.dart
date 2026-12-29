@@ -214,8 +214,14 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                                     size: 18,
                                   ),
                                 ),
-                                Text(item.glyph,
-                                    style: unicodeTextStyle(fontSize: 29)),
+                                Text(
+                                  item.glyph,
+                                  style: unicodeTextStyle(
+                                    fontSize: 29,
+                                    color: Theme.of(context).colorScheme.onSurface,
+                                    fallback: fallbackForCluster(item.glyph),
+                                  ),
+                                ),
                                 const SizedBox(height: 6),
                                 Text(
                                   item.name,

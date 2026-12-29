@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
+import '../../classic_pad/presentation/native_unicode_editor.dart';
 import '../domain/composer_preset.dart';
 
 class ComposerScreen extends StatefulWidget {
@@ -203,15 +204,14 @@ class _ComposerScreenState extends State<ComposerScreen> {
                 Text('LIVE PREVIEW', style: _sectionStyle(context)),
                 const SizedBox(height: 18),
                 Center(
-                  child: SelectableText(
-                    _output.isEmpty ? 'Your preview appears here' : _output,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 25,
-                      fontWeight: FontWeight.w700,
-                      height: 1.5,
-                    ),
+                  child: NativeUnicodeText(
+                    text: _output.isEmpty ? 'Your preview appears here' : _output,
+                    fontSize: 25,
+                    fontWeight: FontWeight.w700,
+                    height: 1.5,
+                    maxLines: 3,
+                    selectable: true,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 18),
