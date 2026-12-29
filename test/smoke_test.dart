@@ -31,14 +31,12 @@ void main() {
     expect(tester.widget<NavigationBar>(bar).selectedIndex, 1);
 
     // System back from a non-Home tab returns to Home instead of exiting.
-    final shellPopScope = find
-        .ancestor(of: bar, matching: find.byType(PopScope<Object?>))
-        .first;
-    final popScope = tester.widget<PopScope<Object?>>(shellPopScope);
+    final shellPopScope = find.byKey(const Key('app-shell-pop-scope'));
+    final popScope = tester.widget<PopScope<dynamic>>(shellPopScope);
     expect(popScope.canPop, isFalse);
     popScope.onPopInvokedWithResult!(false, null);
     await tester.pumpAndSettle();
     expect(tester.widget<NavigationBar>(bar).selectedIndex, 0);
-    expect(tester.widget<PopScope<Object?>>(shellPopScope).canPop, isTrue);
+    expect(tester.widget<PopScope<dynamic>>(shellPopScope).canPop, isTrue);
   });
 }

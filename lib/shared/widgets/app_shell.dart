@@ -47,6 +47,7 @@ class AppShell extends ConsumerWidget {
     ];
 
     return PopScope(
+      key: const Key('app-shell-pop-scope'),
       canPop: navigationShell.currentIndex == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
