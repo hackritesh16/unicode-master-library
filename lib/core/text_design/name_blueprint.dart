@@ -400,7 +400,7 @@ abstract final class NameBlueprintEngine {
                   ),
               ].join(' $bridge ')
             : '$bridge ${_composeCore(full, family: family, rng: rng, useLookalikes: useLookalikes, useMarks: useMarks)}';
-        final line = '⎯⎯';
+        const line = '⎯⎯';
         return '$anchorL$line $core $line$anchorR';
 
       case BlueprintPreset.selectiveContrast:
