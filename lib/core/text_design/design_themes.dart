@@ -830,7 +830,7 @@ abstract final class DesignThemes {
       WrapPair('×――→ ', ' ←――×'),
       WrapPair('⋆―► ', ' ◄―⋆'),
       WrapPair('°ㇱ ', ' ㇱ°'),
-      WrapPair('×͜× ', ' ×͜×'),
+      WrapPair('×―× ', ' ×―×'),
       WrapPair('⫷\uABED ', ' ⫸\uABED'),
       WrapPair('༺\uABED ', ' ༻\uABED'),
       WrapPair('◈─ ', ' ─◈'),
