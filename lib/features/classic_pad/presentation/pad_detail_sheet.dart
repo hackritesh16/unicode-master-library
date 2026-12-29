@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/unicode_fonts.dart';
 import '../../../core/unicode/code_point.dart';
 import '../domain/pad_logic.dart';
+import 'native_unicode_editor.dart';
 
 /// Rows of the detail view from a repository detail map (which may be null
 /// when the Unicode data is not installed).
@@ -60,6 +60,7 @@ class PadDetailSheet extends StatefulWidget {
     required this.onFavorite,
     this.onShowInList,
     this.useDeviceFont = false,
+    this.useNativeGlyph = true,
     super.key,
   });
 
@@ -73,6 +74,7 @@ class PadDetailSheet extends StatefulWidget {
   /// highlights the character cell.
   final VoidCallback? onShowInList;
   final bool useDeviceFont;
+  final bool useNativeGlyph;
 
   @override
   State<PadDetailSheet> createState() => _PadDetailSheetState();
@@ -116,15 +118,12 @@ class _PadDetailSheetState extends State<PadDetailSheet> {
                         painter: _Checkerboard(isDark: isDark),
                         child: Padding(
                           padding: const EdgeInsets.all(6),
-                          child: FittedBox(
-                            child: Text(
-                              padGlyph(widget.value),
-                              style: unicodeTextStyle(
-                                color: colorScheme.onSurface,
-                                useDeviceFont: widget.useDeviceFont,
-                                fallback: fallbackForCluster(widget.value),
-                              ),
-                            ),
+                          child: NativeUnicodeGlyph(
+                            text: padGlyph(widget.value),
+                            fontSize: 42,
+                            color: colorScheme.onSurface,
+                            useDeviceFont: widget.useDeviceFont,
+                            useNative: widget.useNativeGlyph,
                           ),
                         ),
                       ),

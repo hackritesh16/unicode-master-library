@@ -17,6 +17,7 @@ class PadSettings {
     this.skinTone,
     this.useDeviceFont = false,
     this.multiline = false,
+    this.nativeEditor = true,
   });
 
   final int columns;
@@ -36,6 +37,10 @@ class PadSettings {
   /// default so long styled names stay on one continuous line.
   final bool multiline;
 
+  /// Uses a native Android EditText (Minikin text shaper) on Android devices
+  /// so complex multi-script combining names render identically to UnicodePad.
+  final bool nativeEditor;
+
   PadSettings copyWith({
     int? columns,
     bool? listMode,
@@ -47,6 +52,7 @@ class PadSettings {
     int? Function()? skinTone,
     bool? useDeviceFont,
     bool? multiline,
+    bool? nativeEditor,
   }) =>
       PadSettings(
         columns: columns ?? this.columns,
@@ -59,6 +65,7 @@ class PadSettings {
         skinTone: skinTone == null ? this.skinTone : skinTone(),
         useDeviceFont: useDeviceFont ?? this.useDeviceFont,
         multiline: multiline ?? this.multiline,
+        nativeEditor: nativeEditor ?? this.nativeEditor,
       );
 
   Map<String, Object?> toJson() => {
@@ -72,6 +79,7 @@ class PadSettings {
         'skinTone': skinTone,
         'useDeviceFont': useDeviceFont,
         'multiline': multiline,
+        'nativeEditor': nativeEditor,
       };
 
   factory PadSettings.fromJson(Map<String, dynamic> json) => PadSettings(
@@ -85,6 +93,7 @@ class PadSettings {
         skinTone: json['skinTone'] as int?,
         useDeviceFont: json['useDeviceFont'] as bool? ?? false,
         multiline: json['multiline'] as bool? ?? false,
+        nativeEditor: json['nativeEditor'] as bool? ?? true,
       );
 }
 

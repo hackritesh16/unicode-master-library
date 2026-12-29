@@ -39,6 +39,17 @@ jobs:
           sed -i 's#android:label="[^"]*"#android:label="Unicode Master Library"#' "$MANIFEST"
           cat "$MANIFEST"
 
+      - name: Install native Unicode EditText and Glyph platform views
+        run: |
+          MAIN_KT=$(find android/app/src/main/kotlin -name MainActivity.kt | head -n 1)
+          PKG_DIR=$(dirname "$MAIN_KT")
+          PKG_NAME=$(grep -m1 '^package ' "$MAIN_KT" | sed 's/^package //' | tr -d '\r')
+          echo "Installing native Unicode views into $PKG_DIR (package $PKG_NAME)"
+          for f in native/android/*.kt; do
+            sed "s/__PACKAGE__/$PKG_NAME/g" "$f" > "$PKG_DIR/$(basename "$f")"
+          done
+          ls -la "$PKG_DIR"
+
       - run: flutter pub get
 
       - name: Build release APK

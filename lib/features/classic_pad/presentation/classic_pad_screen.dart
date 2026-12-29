@@ -12,6 +12,7 @@ import '../../../services/share_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 import '../data/pad_store.dart';
 import '../domain/pad_logic.dart';
+import 'native_unicode_editor.dart';
 import 'pad_detail_sheet.dart';
 import 'pad_tabs.dart';
 
@@ -209,6 +210,7 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
         value: value,
         detail: detail,
         useDeviceFont: _settings.useDeviceFont,
+        useNativeGlyph: _settings.nativeEditor,
         onInsert: () {
           Navigator.pop(sheet);
           _pick(value);
@@ -389,6 +391,11 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
                     (v) => _settings.copyWith(byGrapheme: v),
                   ),
                   toggle(
+                    'Native Android editor (no boxes)',
+                    _settings.nativeEditor,
+                    (v) => _settings.copyWith(nativeEditor: v),
+                  ),
+                  toggle(
                     'Multiline editor',
                     _settings.multiline,
                     (v) => _settings.copyWith(multiline: v),
@@ -540,21 +547,17 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
                 child: Row(
                   children: [
                     Expanded(
-                      child: TextField(
-                        key: const Key('pad-editor'),
+                      child: NativeUnicodeEditor(
+                        fieldKey: const Key('pad-editor'),
                         controller: _controller,
-                        minLines: 1,
-                        maxLines: _settings.multiline ? 3 : 1,
-                        keyboardType: _settings.noKeyboard
-                            ? TextInputType.none
-                            : (_settings.multiline
-                                ? TextInputType.multiline
-                                : TextInputType.text),
-                        style: unicodeTextStyle(
-                          fontSize: _settings.textSize,
-                          color: Theme.of(context).colorScheme.onSurface,
-                          useDeviceFont: _settings.useDeviceFont,
-                        ),
+                        textSize: _settings.textSize,
+                        textColor: Theme.of(context).colorScheme.onSurface,
+                        underlineColor: Theme.of(context).colorScheme.primary,
+                        hintText: '',
+                        multiline: _settings.multiline,
+                        noKeyboard: _settings.noKeyboard,
+                        useDeviceFont: _settings.useDeviceFont,
+                        useNative: _settings.nativeEditor,
                       ),
                     ),
                     if (_settings.clearButton)
