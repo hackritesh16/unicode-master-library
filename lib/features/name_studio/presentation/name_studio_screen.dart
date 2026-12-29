@@ -44,6 +44,8 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
   int _mode = 0; // 0 = designs, 1 = font styles
   NameStudioMode _styleMode = NameStudioMode.normal;
   FreeFireStyle _ffStyle = FreeFireStyle.all;
+  FreeFireLetterStyle _ffLetterStyle = FreeFireLetterStyle.auto;
+  bool _ffStrictLimit = true;
   BlueprintPreset? _proPreset;
   LookalikeFamily? _proFamily;
   bool _nativeCardPreview = false;
@@ -147,7 +149,9 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
           count: _count,
           seed: seed == null ? null : seed + _round,
           useInvisibleSpace: _useFfInvisibleSpace,
+          strictLimit: _ffStrictLimit,
           style: _ffStyle,
+          letterStyle: _ffLetterStyle,
           exclude: existing,
         );
     }
@@ -640,30 +644,54 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Free Fire limit: $ffSlots / $freeFireMaxSlots slots',
+                      _ffStrictLimit
+                          ? 'Free Fire limit: $ffSlots / $freeFireMaxSlots slots'
+                          : 'Extended FF / Clan Bio ($ffSlots slots typed)',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: ffSlots <= freeFireMaxSlots
+                        color: (!_ffStrictLimit || ffSlots <= freeFireMaxSlots)
                             ? AppColors.success
                             : AppColors.error,
                       ),
                     ),
                   ),
-                  TextButton.icon(
+                ],
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  ActionChip(
+                    avatar: const Icon(Icons.space_bar_rounded, size: 16),
+                    label: const Text('Copy U+3164 (ㅤ)'),
                     onPressed: () async {
                       await Clipboard.setData(
                         const ClipboardData(text: freeFireInvisibleSpace),
                       );
-                      if (mounted) _toast('Invisible space (U+3164) copied');
+                      if (mounted) {
+                        _toast('Invisible space U+3164 copied');
+                      }
                     },
-                    icon: const Icon(Icons.space_bar_rounded, size: 18),
-                    label: const Text('Copy FF space'),
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.space_bar_rounded, size: 16),
+                    label: const Text('Copy U+2800 (⠀)'),
+                    onPressed: () async {
+                      await Clipboard.setData(
+                        const ClipboardData(text: freeFireBrailleSpace),
+                      );
+                      if (mounted) {
+                        _toast('Braille blank space U+2800 copied');
+                      }
+                    },
                   ),
                 ],
               ),
+              const SizedBox(height: 6),
               const Text(
-                'NickFinder-inspired Boss, King, Attitude & Girl frames with '
-                'BMP-safe lookalikes (1 slot each). Server rules vary.',
+                'Pro Free Fire combos: ꧁༒…༒꧂, ঔৣ☬…☬ঔৣ, 『ᴾᴿᴼ』…࿐, '
+                '亗ㅤ…ツㅤ亗, Ꭲsㅤ乂ㅤ…→➈, Cherokee & Exotic letter styles.',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
               const SizedBox(height: 8),
@@ -682,12 +710,52 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
                     ),
                 ],
               ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  for (final ls in FreeFireLetterStyle.values)
+                    if (!_ffStrictLimit || ls != FreeFireLetterStyle.mono)
+                      ChoiceChip(
+                        label: Text(ls.label),
+                        selected: _ffLetterStyle == ls,
+                        onSelected: (_) {
+                          setState(() => _ffLetterStyle = ls);
+                          _generate();
+                        },
+                      ),
+                ],
+              ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
                 title: const Text('Use invisible space (U+3164)'),
                 value: _useFfInvisibleSpace,
-                onChanged: (v) => setState(() => _useFfInvisibleSpace = v),
+                onChanged: (v) {
+                  setState(() => _useFfInvisibleSpace = v);
+                  _generate();
+                },
+              ),
+              SwitchListTile(
+                key: const Key('ff-strict-limit-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Allow long / bio FF styles (>12 slots)'),
+                subtitle: const Text(
+                  'Unlocks ꧁𖤍𖤓…𖤓𖤍꧂, 𝙰𝙻𝙾𝙽𝙴, 🅥, †̶ᵉ̶ᶜ̶ʰ & full clan tags',
+                ),
+                value: !_ffStrictLimit,
+                onChanged: (allowLong) {
+                  setState(() {
+                    _ffStrictLimit = !allowLong;
+                    if (_ffStrictLimit &&
+                        _ffLetterStyle == FreeFireLetterStyle.mono) {
+                      _ffLetterStyle = FreeFireLetterStyle.auto;
+                    }
+                  });
+                  _generate();
+                },
               ),
             ],
           ),

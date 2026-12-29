@@ -106,6 +106,27 @@ abstract final class StylePalette {
     StylePaletteEntry(name: 'Therefore Triple Dot', category: 'Exotic Ornaments', codePoint: 0x2234, value: '∴'),
     StylePaletteEntry(name: 'APL Star Diaeresis', category: 'Exotic Ornaments', codePoint: 0x2363, value: '⍣'),
     StylePaletteEntry(name: 'Tibetan Triple Circle', category: 'Exotic Ornaments', codePoint: 0x0FCE, value: '࿎'),
+    // Iconic Free Fire clan / badge / invisible-space characters
+    StylePaletteEntry(name: 'Free Fire Invisible Space (Hangul Filler)', category: 'Free Fire Symbols', codePoint: 0x3164, value: '\u3164'),
+    StylePaletteEntry(name: 'Braille Blank Space', category: 'Free Fire Symbols', codePoint: 0x2800, value: '\u2800'),
+    StylePaletteEntry(name: 'FF Crown Emblem (CJK 4E97)', category: 'Free Fire Symbols', codePoint: 0x4E97, value: '亗'),
+    StylePaletteEntry(name: 'FF Clan Mark (CJK 4E48)', category: 'Free Fire Symbols', codePoint: 0x4E48, value: '么'),
+    StylePaletteEntry(name: 'FF Katakana Smile (Tsu)', category: 'Free Fire Symbols', codePoint: 0x30C4, value: 'ツ'),
+    StylePaletteEntry(name: 'FF Javanese Wing Mark', category: 'Free Fire Symbols', codePoint: 0xA9C4, value: '᭄'),
+    StylePaletteEntry(name: 'FF Tibetan Wing Tail', category: 'Free Fire Symbols', codePoint: 0x0FD0, value: '࿐'),
+    StylePaletteEntry(name: 'FF Cross Blade (Yi)', category: 'Free Fire Symbols', codePoint: 0x4E42, value: '乂'),
+    StylePaletteEntry(name: 'FF Left Ornate Bracket', category: 'Free Fire Symbols', codePoint: 0xA9C1, value: '꧁'),
+    StylePaletteEntry(name: 'FF Right Ornate Bracket', category: 'Free Fire Symbols', codePoint: 0xA9C2, value: '꧂'),
+    StylePaletteEntry(name: 'FF Sword / Cross Mark', category: 'Free Fire Symbols', codePoint: 0x0F12, value: '༒'),
+    StylePaletteEntry(name: 'FF Khanda Emblem', category: 'Free Fire Symbols', codePoint: 0x262C, value: '☬'),
+    StylePaletteEntry(name: 'FF Double Smile Tail', category: 'Free Fire Symbols', codePoint: 0x3032, value: '〲'),
+    StylePaletteEntry(name: 'FF Pointing Hand', category: 'Free Fire Symbols', codePoint: 0x261E, value: '☞'),
+    StylePaletteEntry(name: 'FF Circled Nine', category: 'Free Fire Symbols', codePoint: 0x2788, value: '➈'),
+    StylePaletteEntry(name: 'FF Verified Badge V', category: 'Free Fire Symbols', codePoint: 0x1F165, value: '🅥'),
+    StylePaletteEntry(name: 'FF Bamum Wing Mark', category: 'Free Fire Symbols', codePoint: 0x1690D, value: '𖤍'),
+    StylePaletteEntry(name: 'FF Bamum Sun Mark', category: 'Free Fire Symbols', codePoint: 0x16913, value: '𖤓'),
+    StylePaletteEntry(name: 'Ethiopic Combining Gemination', category: 'Pro / Hard Marks', codePoint: 0x135D, value: '\u135D', isCombiningMark: true),
+    StylePaletteEntry(name: 'Hebrew Accent Qarney Para', category: 'Pro / Hard Marks', codePoint: 0x059F, value: '\u059F', isCombiningMark: true),
   ];
 
   static List<String> get categories => [

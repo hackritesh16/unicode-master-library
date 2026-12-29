@@ -83,4 +83,43 @@ void main() {
       }
     }
   });
+
+  test('extended Free Fire mode unlocks full clan & exotic templates without ASCII spaces', () {
+    final batch = ProNameEngine.generateFreeFire(
+      'King',
+      count: 40,
+      seed: 17,
+      strictLimit: false,
+      style: FreeFireStyle.all,
+    );
+    expect(batch.designs.length, 40);
+    for (final d in batch.designs) {
+      expect(d.text.contains(' '), isFalse, reason: 'Normal space in ${d.text}');
+    }
+    // Check rich styles & invisible space actually appear.
+    expect(
+      batch.designs.any((d) => d.text.contains(freeFireInvisibleSpace)),
+      isTrue,
+    );
+    expect(
+      batch.designs.any((d) => d.text.contains('꧁') || d.text.contains('『')),
+      isTrue,
+    );
+  });
+
+  test('Free Fire Cherokee, Exotic, Super & Spaced letter styles work cleanly', () {
+    for (final ls in FreeFireLetterStyle.values) {
+      final batch = ProNameEngine.generateFreeFire(
+        'Titan',
+        count: 6,
+        seed: 5,
+        strictLimit: ls != FreeFireLetterStyle.mono && ls != FreeFireLetterStyle.strike,
+        letterStyle: ls,
+      );
+      expect(batch.designs, isNotEmpty, reason: ls.name);
+      for (final d in batch.designs) {
+        expect(d.text.contains(' '), isFalse, reason: '${ls.name}: ${d.text}');
+      }
+    }
+  });
 }
