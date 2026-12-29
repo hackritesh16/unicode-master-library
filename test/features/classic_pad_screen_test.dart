@@ -22,6 +22,12 @@ void main() {
         .controller!
         .text;
 
+    final tabLabels = tester
+        .widgetList<Tab>(find.byType(Tab))
+        .map((tab) => tab.text)
+        .toList();
+    expect(tabLabels, ['Recent', 'Favorite', 'List', 'Find', 'Input', 'Emoji']);
+
     await tester.tap(find.widgetWithText(Tab, 'Input'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('pad-code-input')), 'U+2605');

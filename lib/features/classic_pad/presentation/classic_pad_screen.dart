@@ -194,7 +194,8 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
       _jumpCodePoint = codePoint;
       _jumpToken++;
     });
-    _tabController.animateTo(1);
+    // Tab order: Recent (0), Favorite (1), List (2), Find (3), Input (4), Emoji (5).
+    _tabController.animateTo(2);
   }
 
   Future<void> _detail(String value) async {
@@ -598,11 +599,11 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
                 tabAlignment: TabAlignment.start,
                 tabs: const [
                   Tab(text: 'Recent'),
+                  Tab(text: 'Favorite'),
                   Tab(text: 'List'),
                   Tab(text: 'Find'),
                   Tab(text: 'Input'),
                   Tab(text: 'Emoji'),
-                  Tab(text: 'Favorite'),
                 ],
               ),
               Expanded(
@@ -614,6 +615,11 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
                       (i) => _recents[i],
                       emptyText: 'Characters you insert show up here.',
                     ),
+                    pad.grid(
+                      favorites.length,
+                      (i) => favorites[i],
+                      emptyText: 'Long press a character to add a favorite.',
+                    ),
                     BlockTab(
                       pad: pad,
                       targetCodePoint: _jumpCodePoint,
@@ -622,11 +628,6 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
                     FindTab(pad: pad),
                     CodeInputTab(pad: pad),
                     EmojiTab(pad: pad),
-                    pad.grid(
-                      favorites.length,
-                      (i) => favorites[i],
-                      emptyText: 'Long press a character to add a favorite.',
-                    ),
                   ],
                 ),
               ),
