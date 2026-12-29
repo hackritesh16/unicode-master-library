@@ -1,4 +1,3 @@
-import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 
 /// Standard Roboto family avoids OEM theme fonts on devices that alias
