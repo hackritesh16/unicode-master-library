@@ -154,4 +154,22 @@ void main() {
     expect(batch.designs.length, 20);
     expect(batch.designs.map((d) => d.text).toSet().length, 20);
   });
+
+  test('Pro Bio designs stay vibe-matched and clean without random emoji clashes', () {
+    final batch = ProNameEngine.generateProBio('Ritesh', count: 40, seed: 21);
+    expect(batch.designs.length, 40);
+    for (final d in batch.designs) {
+      // Never mix soft ribbon/cute emojis with dark smoking symbol in one name.
+      final hasCute = d.text.contains('🎀') || d.text.contains('🍓');
+      final hasDark = d.text.contains('🚬') || d.text.contains('🕸');
+      expect(hasCute && hasDark, isFalse, reason: 'Clashing vibe in ${d.text}');
+      // Never emit skull inside clean signature-inspired Pro Bio batches.
+      expect(d.text.contains('💀'), isFalse, reason: 'Off-vibe emoji in ${d.text}');
+    }
+    // Check clean rail/bracket variety is actively produced.
+    expect(
+      batch.designs.any((d) => d.text.contains('⸨') || d.text.contains('⦅') || d.text.contains('〖')),
+      isTrue,
+    );
+  });
 }

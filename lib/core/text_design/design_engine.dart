@@ -513,9 +513,9 @@ _Core _decorateLetters(
   final plain = _Core(styled.join(), 0, const [], const {});
 
   final noneScale = switch (intensity) {
-    DecorIntensity.subtle => 2.0,
-    DecorIntensity.balanced => 1.0,
-    DecorIntensity.rich => 0.5,
+    DecorIntensity.subtle => 2.2,
+    DecorIntensity.balanced => 1.4,
+    DecorIntensity.rich => 0.65,
   };
   final letterCount = styled.where((g) => !isBlankGrapheme(g)).length;
   final weights = <LetterDecoration, double>{};
@@ -567,12 +567,12 @@ _Core? _applyLetterMarks(
     return null;
   }
 
-  // Which letters receive marks. Stroke-like overlays are only used on some
-  // letters so the name stays readable.
+  // Which letters receive marks. Inspired by handcrafted clean names: prefer
+  // restrained edge/alternate accents so the core name stays effortless to read.
   var coverage = _weighted(
     mode == LetterDecoration.overlay
-        ? const {'alternate': 3.0, 'ends': 2.0}
-        : const {'all': 6.5, 'alternate': 2.5, 'ends': 1.0},
+        ? const {'ends': 3.5, 'alternate': 2.0}
+        : const {'ends': 4.5, 'alternate': 3.5, 'all': 2.0},
     rng,
   );
   if (coverage == 'all' && eligible.length > 10) {

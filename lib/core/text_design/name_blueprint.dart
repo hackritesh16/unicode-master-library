@@ -132,7 +132,96 @@ abstract final class BlueprintPools {
     '🎀', '💜', '🪽',
   ];
 
-  // Curated palettes inspired by the user's handcrafted signatures.
+  // Curated single-mood emoji vibes inspired by the user's clean signatures.
+  // Keeping every emoji inside one design from the same vibe avoids jarring
+  // clashes (e.g. skull + flower + fire in the same line).
+  static const cleanVibes = <({
+    String id,
+    List<String> lead,
+    List<String> mid,
+    List<String> tail,
+  })>[
+    (
+      id: 'cute_ribbon',
+      lead: ['🎀', '🌸', '🌷', '🌺', '🍓'],
+      mid: ['💗', '🤍', '💖', '✨'],
+      tail: ['🦋', '🕊', '🌸', '✨', '🌷'],
+    ),
+    (
+      id: 'dark_attitude',
+      lead: ['🌱', '🥀', '⚡', '🕸', '🍃'],
+      mid: ['🖤', '🤍', '🔥', '⛓'],
+      tail: ['🚬', '🖤', '🥀', '⚡', '🦅'],
+    ),
+    (
+      id: 'purple_halo',
+      lead: ['🪽', '🌙', '🫧', '🦋', '☁'],
+      mid: ['💜', '🤍', '✨', '💎'],
+      tail: ['💜', '🦋', '✨', '🌙', '🕊'],
+    ),
+    (
+      id: 'royal_clean',
+      lead: ['👑', '⚜', '🔥', '⭐', '💎'],
+      mid: ['💛', '🖤', '✨', '👑'],
+      tail: ['🔥', '👑', '💎', '✦', '🦅'],
+    ),
+    (
+      id: 'calm_dove',
+      lead: ['🕊', '🌿', '☁', '🍃', '🌼'],
+      mid: ['🤍', '✨', '💫', '🫧'],
+      tail: ['🕊', '🤍', '🌿', '✨', '🦋'],
+    ),
+  ];
+
+  // Clean side-rail and bracket architectures learned from Sefali / Ritesh /
+  // Mihir: heavy decorative art stays on the side rails, leaving the center
+  // name crisp and effortless to read.
+  static const cleanSoftBrackets = <(String, String)>[
+    ('⸨', '⸩'),
+    ('⦅', '⦆'),
+    ('〔', '〕'),
+    ('〖', '〗'),
+    ('⟨', '⟩'),
+    ('『', '』'),
+  ];
+  static const cleanSoftBridges = <String>[
+    '᛫──\u0362\u20DC\u20DC⎼⎼⎼\u20E1\u20DD\uABED',
+    '᛫──\u0362\u20DC⎼⎼⎼\u20E1\u20DD\uABED',
+    '᛫──\u0362\u20DC\u20DC⏤⏤\u20E1\u20DD\uABED',
+    '᛫⏤⏤\u20DC⎼⎼\u20E1\u20DD\uABED',
+    '──\u0362\u20DC\u20DC──\u20E1\u20DD\uABED',
+    '──\u0362\u20DC\u20E1\u20DD\uABED',
+  ];
+  static const cleanSoftTails = <String>[
+    '꧊‹', '꧊', '‹', '᪲‹', '࿐‹', '✦‹', '⊹‹',
+  ];
+  static const cleanArrowLeads = <String>[
+    '⦁⎯\uABED\u0353\u20EE\u20EE\u20E9',
+    '⦁⎯\uABED\u0353\u20EE',
+    '⦁⏤\uABED\u0353\u20EE\u20E9',
+    '∘⎯\uABED\u0353\u20EE\u20E9',
+    '◈⎯\uABED\u0353\u20EE',
+    '✦⎯\uABED\u0353\u20EE\u20EE',
+  ];
+  static const cleanMidBridges = <String>[
+    '\uABED⏤∴\uABED\u20DD',
+    '\uABED⏤⍣\uABED\u20DD',
+    '\uABED⏤࿎\uABED\u20DD',
+    '\uABED•∴\uABED\u20DD',
+    '\uABED──\u20DD',
+  ];
+  static const cleanArrowTails = <String>[
+    '\uABED\u0353\u20E9⍣࿎',
+    '\uABED\u20E9⍣',
+    '\uABED\u20E9✦',
+    '\uABED\u0353\u20E9࿎',
+    '⍣࿎',
+    '࿐',
+  ];
+  static const cleanArrowEnds = <String>[
+    '⎯\u20EA⦁', '⎯⦁', '⏤\u20EA⦁', '⎯∘', '⎯◈', '⎯\u20EA✦',
+  ];
+
   static const signatureLeadEmojis = <String>[
     '🌱', '🪽', '🎀', '🦋', '🥀', '🌸', '🕊', '⚡', '🔥', '👑', '💎', '🌙',
   ];
@@ -141,20 +230,6 @@ abstract final class BlueprintPools {
   ];
   static const signatureTailEmojis = <String>[
     '🦋', '🚬', '💜', '🖤', '🕊', '👑', '🌸', '🔥', '💎', '🥀', '✨',
-  ];
-  static const signatureWraps = <(String, String)>[
-    ('⸨', '⸩'),
-    ('⦁⎯', '⎯⃪⦁'),
-    ('⦁⎯', '⎯⦁'),
-    ('⸨᛫', '‹⸩'),
-    ('꧁', '꧂'),
-  ];
-  static const signatureJoiners = <String>[
-    '꯭⏤∴꯭⃝',
-    '──⃜⃜͢⎼⎼⎼⃡⃝꯭',
-    '꯭⏤⍣꯭⃝',
-    '──⃜͢⎼⎼⃡⃝꯭',
-    '꯭⏤࿎꯭⃝',
   ];
 
   /// Preview samples of the 3 handcrafted signature presets rendered live for
@@ -335,14 +410,20 @@ abstract final class NameBlueprintEngine {
     }
   }
 
-  static bool _isVowel(String g) {
-    if (g.runes.length != 1) return false;
-    final ch = g.toLowerCase();
-    return ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u';
+  static ({String lead, String mid, String tail}) _pickVibe(Random rng) {
+    final vibe = _pick(BlueprintPools.cleanVibes, rng);
+    return (
+      lead: _pick(vibe.lead, rng),
+      mid: _pick(vibe.mid, rng),
+      tail: _pick(vibe.tail, rng),
+    );
   }
 
-  /// Styles [word] using matched-weight family [family] and **intentional**
-  /// junction-aware decoration (edges, vowels, and optional hero initial box).
+  /// Styles [word] using a unified, clean font family and **restrained**
+  /// selective marks inspired by the user's handcrafted names:
+  /// - Soft styles keep 0 marks on the name (all art lives on the rails).
+  /// - Kinetic/arrow styles place marks only on the initial letter, one `i`
+  ///   accent, occasional tall letters (`t`/`h`/`k`), and subtle `꯭` joins.
   static String _composeCore(
     String word, {
     required LookalikeFamily family,
@@ -357,11 +438,12 @@ abstract final class NameBlueprintEngine {
     final gs = splitGraphemes(word);
     if (gs.isEmpty) return word;
     final heroIdx = boxOneHero
-        ? (rng.nextDouble() < 0.65 ? 0 : gs.length - 1)
+        ? (rng.nextDouble() < 0.72 ? 0 : gs.length - 1)
         : -1;
     final box = boxOneHero ? _pick(BlueprintPools.heroBoxes, rng) : ('', '');
-    final baseUnderline = _pick(BlueprintPools.underlines, rng);
     final out = StringBuffer();
+    var accentedI = false;
+    var joinCount = 0;
 
     for (var i = 0; i < gs.length; i++) {
       final g = gs[i];
@@ -369,47 +451,58 @@ abstract final class NameBlueprintEngine {
         out.write(' ');
         continue;
       }
-      final display = _styleGlyph(
+      var display = _styleGlyph(
         g,
         i,
         gs.length,
         family,
         rng,
-        useLookalikes,
+        useLookalikes && advancedUnicode,
         advancedUnicode: advancedUnicode,
       );
-      final isEdge = i == 0 || i == gs.length - 1;
+      final lower = g.toLowerCase();
+      final isFirst = i == 0;
+      final isLast = i == gs.length - 1;
       var underline = '';
       var mark = '';
 
       if (useMarks && i != heroIdx) {
         if (doubleRail) {
+          // Clean continuous rail underline with zero messy letter spam.
           underline = '\u0305\u0332';
-          if (isEdge || (rng.nextDouble() < 0.25 && _isVowel(g))) {
-            mark = _pick(BlueprintPools.pierceMarks, rng);
+          if (isFirst && rng.nextDouble() < 0.55) {
+            mark = '\u20EA';
           }
         } else if (arrowPierce) {
-          // Piercing arrows concentrate at start, end and vowels.
-          if (isEdge) {
-            underline = baseUnderline;
-            mark = _pick(BlueprintPools.pierceMarks, rng);
-          } else if (_isVowel(g) || rng.nextDouble() < 0.4) {
-            mark = _pick(BlueprintPools.pierceMarks, rng);
-          } else if (rng.nextDouble() < 0.45) {
-            underline = baseUnderline;
+          // Restrained Ritesh/Mihir kinetic rhythm:
+          // initial arrow + optional `ĭ꯭̽` + max 1–2 tall consonants + clean `꯭`.
+          if (isFirst) {
+            mark = rng.nextBool() ? '\u20EA\u20EE' : '\u20EA';
+          } else if (lower == 'i' && !accentedI && !isLast) {
+            accentedI = true;
+            if (rng.nextBool()) {
+              display = g == 'I' ? 'Ĭ' : 'ĭ';
+            }
+            mark = '\u033D\uABED';
+            joinCount++;
+          } else if ((lower == 't' || lower == 'h' || lower == 'k') &&
+              !isLast &&
+              rng.nextDouble() < 0.65) {
+            mark = '\u20EA';
+          } else if (!isLast && joinCount < 2 && rng.nextDouble() < 0.32) {
+            underline = '\uABED';
+            joinCount++;
           }
         } else {
-          // Selective contrast: decorate edges and occasional vowels while
-          // leaving middle consonants crisp and readable.
-          if (isEdge) {
-            underline = baseUnderline;
-            if (rng.nextDouble() < 0.45) {
-              mark = _pick(BlueprintPools.accents, rng);
-            }
-          } else if (_isVowel(g) && rng.nextDouble() < 0.55) {
-            mark = _pick(BlueprintPools.accents, rng);
-          } else if (rng.nextDouble() < 0.35) {
-            underline = baseUnderline;
+          // Clean editorial accent: keep middle letters crisp & readable.
+          if (isFirst && rng.nextDouble() < 0.45) {
+            mark = '\u20EA';
+          } else if (lower == 'i' && !accentedI && rng.nextDouble() < 0.55) {
+            accentedI = true;
+            mark = '\u033D';
+          } else if (!isLast && joinCount < 1 && rng.nextDouble() < 0.35) {
+            underline = '\uABED';
+            joinCount++;
           }
         }
       }
@@ -488,59 +581,68 @@ abstract final class NameBlueprintEngine {
 
     switch (preset) {
       case BlueprintPreset.ribbonButterfly:
-        final e1 = isExact
-            ? '🎀'
-            : _pick(BlueprintPools.signatureLeadEmojis, rng);
-        final e2 = isExact
-            ? '🦋'
-            : _pick(BlueprintPools.signatureTailEmojis, rng);
+        final vibe = isExact ? null : _pickVibe(rng);
+        final e1 = isExact ? '🎀' : vibe!.lead;
+        final e2 = isExact ? '🦋' : vibe!.tail;
+        final wrap = isExact
+            ? ('⸨', '⸩')
+            : _pick(BlueprintPools.cleanSoftBrackets, rng);
         final bridge = isExact
             ? '᛫──\u0362\u20DC\u20DC⎼⎼⎼\u20E1\u20DD\uABED'
-            : _pick(const [
-                '᛫──\u0362\u20DC\u20DC⎼⎼⎼\u20E1\u20DD\uABED',
-                '᛫──\u0362\u20DC⎼⎼⎼\u20E1\u20DD\uABED',
-                '᛫──\u0362\u20DC\u20DC⏤⏤\u20E1\u20DD\uABED',
-              ], rng);
+            : _pick(BlueprintPools.cleanSoftBridges, rng);
+        final useItalic = isExact || rng.nextDouble() < 0.72;
         final body = [
           for (final g in splitGraphemes(name))
-            glyphFor(g, boldItalic: true),
+            useItalic
+                ? glyphFor(g, boldItalic: true)
+                : (g.runes.length == 1 && !isBlankGrapheme(g)
+                    ? TextFonts.boldScript.apply(g)
+                    : g),
         ].join();
         final tail = isExact
             ? '꧊‹'
-            : _pick(const ['꧊‹', '꧊', '‹', '᪲‹', '࿐‹'], rng);
-        return '⸨$bridge$e1\uABED$body$tail$e2⸩';
+            : _pick(BlueprintPools.cleanSoftTails, rng);
+        final sep = useMarks ? '\uABED' : ' ';
+        return '${wrap.$1}$bridge$e1$sep$body$tail$e2${wrap.$2}';
 
       case BlueprintPreset.signatureArrow:
-        final e1 = isExact
-            ? '🌱'
-            : _pick(BlueprintPools.signatureLeadEmojis, rng);
-        final e2 = isExact
-            ? '🖤'
-            : _pick(BlueprintPools.signatureMidEmojis, rng);
-        final e3 = isExact
-            ? '🚬'
-            : _pick(BlueprintPools.signatureTailEmojis, rng);
-        final lead = useMarks
-            ? '⦁⎯\uABED\u0353\u20EE\u20EE\u20E9'
-            : '⦁⎯';
-        final mid = useMarks ? '\uABED⏤∴\uABED\u20DD' : '⏤∴';
-        final tail = useMarks ? '\uABED\u0353\u20E9⍣࿎' : '⍣࿎';
-        final end = useMarks ? '⎯\u20EA⦁' : '⎯⦁';
+        final vibe = isExact ? null : _pickVibe(rng);
+        final e1 = isExact ? '🌱' : vibe!.lead;
+        final e2 = isExact ? '🖤' : vibe!.mid;
+        final e3 = isExact ? '🚬' : vibe!.tail;
+        final lead = isExact
+            ? (useMarks ? '⦁⎯\uABED\u0353\u20EE\u20EE\u20E9' : '⦁⎯')
+            : (useMarks ? _pick(BlueprintPools.cleanArrowLeads, rng) : '⦁⎯');
+        final mid = isExact
+            ? (useMarks ? '\uABED⏤∴\uABED\u20DD' : '⏤∴')
+            : (useMarks ? _pick(BlueprintPools.cleanMidBridges, rng) : '⏤∴');
+        final tail = isExact
+            ? (useMarks ? '\uABED\u0353\u20E9⍣࿎' : '⍣࿎')
+            : (useMarks ? _pick(BlueprintPools.cleanArrowTails, rng) : '⍣࿎');
+        final end = isExact
+            ? (useMarks ? '⎯\u20EA⦁' : '⎯⦁')
+            : (useMarks ? _pick(BlueprintPools.cleanArrowEnds, rng) : '⎯⦁');
         final body = kineticBold(name, heavy: true);
-        return '$lead$e1$mid$e2\uABED$body$tail$e3$end';
+        return '$lead$e1$mid$e2${useMarks ? '\uABED' : ''}$body$tail$e3$end';
 
       case BlueprintPreset.wingedHalo:
-        final e1 = isExact
-            ? '🪽'
-            : _pick(BlueprintPools.signatureLeadEmojis, rng);
-        final e2 = isExact
-            ? '💜'
-            : _pick(BlueprintPools.signatureMidEmojis, rng);
-        final lead = useMarks ? '⦁⎯\uABED\u0353\u20EE' : '⦁⎯';
-        final mid = useMarks ? '\uABED⏤∴\uABED\u20DD' : '⏤∴';
-        final tail = useMarks ? '\uABED\u20E9⍣' : '⍣';
+        final vibe = isExact ? null : _pickVibe(rng);
+        final e1 = isExact ? '🪽' : vibe!.lead;
+        final e2 = isExact ? '💜' : vibe!.mid;
+        final lead = isExact
+            ? (useMarks ? '⦁⎯\uABED\u0353\u20EE' : '⦁⎯')
+            : (useMarks ? _pick(BlueprintPools.cleanArrowLeads, rng) : '⦁⎯');
+        final mid = isExact
+            ? (useMarks ? '\uABED⏤∴\uABED\u20DD' : '⏤∴')
+            : (useMarks ? _pick(BlueprintPools.cleanMidBridges, rng) : '⏤∴');
+        final tail = isExact
+            ? (useMarks ? '\uABED\u20E9⍣' : '⍣')
+            : (useMarks ? _pick(BlueprintPools.cleanArrowTails, rng) : '⍣');
+        final end = isExact
+            ? '⎯⦁'
+            : (useMarks ? _pick(BlueprintPools.cleanArrowEnds, rng) : '⎯⦁');
         final body = kineticBold(name, heavy: false);
-        return '$lead$e1$mid$body$tail$e2⎯⦁';
+        return '$lead$e1$mid$body$tail$e2$end';
 
       default:
         return name;
@@ -572,6 +674,7 @@ abstract final class NameBlueprintEngine {
         ? customTag.trim()
         : _pick(BlueprintPools.tags, rng);
     final tag = BlueprintPools.toFloatingTag(tagRaw, spaced: rng.nextBool());
+    final vibe = _pickVibe(rng);
 
     switch (preset) {
       case BlueprintPreset.ribbonButterfly:
@@ -598,9 +701,8 @@ abstract final class NameBlueprintEngine {
           advancedUnicode: advancedUnicode,
           doubleRail: true,
         );
-        final emoji = _pick(BlueprintPools.emojiAnchors, rng);
         final ornate = useMarks && rng.nextBool() ? '\uABED\u20DD' : '';
-        return '$anchorL$rail$ornate$leadTag$body$rail$emoji$anchorR';
+        return '$anchorL$rail$ornate$leadTag$body$rail${vibe.tail}$anchorR';
 
       case BlueprintPreset.heroBoxed:
         final lead = '${_pick(railPool, rng)}⎯';
@@ -616,25 +718,19 @@ abstract final class NameBlueprintEngine {
         final rest = words.length > 1
             ? ' ${_composeCore(words.skip(1).join(' '), family: family, rng: rng, useLookalikes: useLookalikes, useMarks: useMarks, advancedUnicode: advancedUnicode)}'
             : '';
-        final tail = _pick(BlueprintPools.tails, rng);
-        return '$anchorL$lead $body$rest $tail';
+        final tail = _pick(BlueprintPools.cleanArrowEnds, rng);
+        return '$anchorL$lead ${vibe.lead} $body$rest $tail';
 
       case BlueprintPreset.arrowPierced:
         final railL = useMarks
-            ? _pick(const [
-                '⎯\uABED\u0353\u20EE\u20E9',
-                '⎯\uABED\u0353\u20EE',
-                '──\u0362\u20DC⎼⎼\u20E1\u20DD\uABED',
-              ], rng)
-            : '⎯⎯';
+            ? _pick(BlueprintPools.cleanArrowLeads, rng)
+            : '⦁⎯';
         final tail = useMarks
-            ? _pick([
-                '\uABED\u20E9⍣࿎⎯\u20EA⦁',
-                '\uABED\u0353\u20E9⍣⎯\u20EA$anchorR',
-                '⎯\u20EA$anchorR',
-              ], rng)
-            : '⎯$anchorR';
-        final hook = _pick(BlueprintPools.signatureLeadEmojis, rng);
+            ? _pick(BlueprintPools.cleanArrowTails, rng)
+            : '⍣';
+        final end = useMarks
+            ? _pick(BlueprintPools.cleanArrowEnds, rng)
+            : '⎯⦁';
         final body = _composeCore(
           full,
           family: family,
@@ -644,29 +740,26 @@ abstract final class NameBlueprintEngine {
           advancedUnicode: advancedUnicode,
           arrowPierce: true,
         );
-        final mid = _pick(
-          useMarks
-              ? const ['\uABED⏤∴\uABED\u20DD', '\uABED⏤∴', '⏤', '∴', '⍣']
-              : const ['⏤', '⎯', '∴', '⍣', '࿎'],
-          rng,
-        );
-        return '$anchorL$railL$hook$mid$body$tail';
+        final mid = useMarks
+            ? _pick(BlueprintPools.cleanMidBridges, rng)
+            : '⏤∴';
+        return '$railL${vibe.lead}$mid$body$tail${vibe.tail}$end';
 
       case BlueprintPreset.floatingTagPair:
-        final line = _pick(const ['⎯⎯', '⏤⏤', '――', '──'], rng);
+        final wrap = _pick(BlueprintPools.cleanSoftBrackets, rng);
+        final line = _pick(const ['⎯⎯', '⏤⏤', '──'], rng);
         final body = _composeCore(
           full,
           family: family,
           rng: rng,
           useLookalikes: useLookalikes,
-          useMarks: useMarks,
+          useMarks: false,
           advancedUnicode: advancedUnicode,
         );
-        final tail = _pick(BlueprintPools.tails, rng);
-        return '$anchorL$line$tag $anchorR $body $line$tail';
+        return '${wrap.$1}$line$tag ${vibe.mid} $body $line${vibe.tail}${wrap.$2}';
 
       case BlueprintPreset.emojiAnchorSplit:
-        final bridge = _pick(BlueprintPools.emojiAnchors, rng);
+        final wrap = _pick(BlueprintPools.cleanSoftBrackets, rng);
         final core = words.length > 1
             ? [
                 for (final w in words)
@@ -675,30 +768,29 @@ abstract final class NameBlueprintEngine {
                     family: family,
                     rng: rng,
                     useLookalikes: useLookalikes,
-                    useMarks: useMarks,
+                    useMarks: false,
                     advancedUnicode: advancedUnicode,
                   ),
-              ].join(' $bridge ')
-            : '$bridge ${_composeCore(full, family: family, rng: rng, useLookalikes: useLookalikes, useMarks: useMarks, advancedUnicode: advancedUnicode)}';
-        const line = '⎯⎯';
-        return '$anchorL$line $core $line$anchorR';
+              ].join(' ${vibe.mid} ')
+            : '${vibe.lead} ${_composeCore(full, family: family, rng: rng, useLookalikes: useLookalikes, useMarks: false, advancedUnicode: advancedUnicode)} ${vibe.tail}';
+        return '${wrap.$1}⏤ $core ⏤${wrap.$2}';
 
       case BlueprintPreset.selectiveContrast:
         final body = _composeCore(
           full,
-          family: LookalikeFamily.softMixedCase,
+          family: family,
           rng: rng,
           useLookalikes: useLookalikes,
           useMarks: useMarks,
           advancedUnicode: advancedUnicode,
         );
-        final tail = _pick(BlueprintPools.tails, rng);
-        return '$anchorL $body $tail';
+        final tail = _pick(BlueprintPools.cleanSoftTails, rng);
+        return '${vibe.lead} $body $tail ${vibe.tail}';
 
       case BlueprintPreset.minimalProMark:
         final body = _composeCore(
           full,
-          family: LookalikeFamily.smallCapsSuper,
+          family: family,
           rng: rng,
           useLookalikes: useLookalikes,
           useMarks: false,
@@ -707,7 +799,7 @@ abstract final class NameBlueprintEngine {
         final spaced = splitGraphemes(full).length <= 9 && rng.nextBool()
             ? splitGraphemes(body).join(' ')
             : body;
-        final mark = _pick(const ['⸙', 'ツ', '亗', '∆', '彡', '࿐', '〆', 'メ', '★'], rng);
+        final mark = _pick(const ['⸙', 'ツ', '亗', '∆', '彡', '࿐', '꧊‹', '★'], rng);
         return '$spaced $mark';
     }
   }
@@ -742,16 +834,24 @@ abstract final class NameBlueprintEngine {
     final designs = <GeneratedDesign>[];
     final words = cleaned.split(' ');
     final presets = onlyPreset != null ? [onlyPreset] : BlueprintPreset.values;
+    // Default to clean, unified single-font families learned from the user's
+    // handcrafted names unless the user picks a family or enables Advanced Mode.
     final families = onlyFamily != null
         ? [onlyFamily]
-        : const [
-            LookalikeFamily.boldMathGreek,
-            LookalikeFamily.boldItalic,
-            LookalikeFamily.boldSerif,
-            LookalikeFamily.softMixedCase,
-            LookalikeFamily.smallCapsSuper,
-            LookalikeFamily.gothicHybrid,
-          ];
+        : (advancedUnicode
+            ? const [
+                LookalikeFamily.boldItalic,
+                LookalikeFamily.boldSerif,
+                LookalikeFamily.boldMathGreek,
+                LookalikeFamily.softMixedCase,
+                LookalikeFamily.smallCapsSuper,
+                LookalikeFamily.gothicHybrid,
+              ]
+            : const [
+                LookalikeFamily.boldItalic,
+                LookalikeFamily.boldSerif,
+                LookalikeFamily.smallCapsSuper,
+              ]);
 
     // Seed the exact handcrafted reference signatures first so users always
     // get their flagship Ribbon Butterfly / Signature Arrow / Winged Halo
