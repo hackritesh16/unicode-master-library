@@ -24,6 +24,7 @@ void main() {
       'U+2605',
     );
     await tester.pumpAndSettle();
-    expect(find.text('U+2605'), findsOneWidget);
+    expect(find.text('BLACK STAR'), findsOneWidget);
+    expect(find.text('★'), findsOneWidget);
   });
 }
