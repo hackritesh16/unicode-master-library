@@ -211,4 +211,35 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('FONT STYLES'), findsNothing);
   });
+
+  testWidgets('fast scroll slider and up/down arrows jump instantly',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: NameStudioScreen(seed: 5)),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('studio-scroll-top')), findsOneWidget);
+    expect(find.byKey(const Key('studio-scroll-bottom')), findsOneWidget);
+    expect(find.byKey(const Key('studio-scroll-slider')), findsOneWidget);
+
+    final scrollable = find.byType(CustomScrollView).first;
+    final state = tester.widget<CustomScrollView>(scrollable);
+    expect(state.controller!.offset, 0);
+
+    await tester.tap(find.byKey(const Key('studio-scroll-bottom')));
+    await tester.pump();
+    expect(state.controller!.offset, greaterThan(0));
+
+    await tester.tap(find.byKey(const Key('studio-scroll-top')));
+    await tester.pump();
+    expect(state.controller!.offset, 0);
+  });
 }

@@ -452,106 +452,119 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
 
     return Scaffold(
       appBar: const GlassAppBar(title: Text('Name Studio')),
-      body: CustomScrollView(
-        key: PageStorageKey('name-studio-$_mode-${_styleMode.name}'),
-        controller: _activeScrollController,
-        primary: false,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
-        physics: const ClampingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                _nameField(),
-                const SizedBox(height: 14),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(
-                      value: 0,
-                      label: Text('Designs'),
-                      icon: Icon(Icons.auto_awesome_rounded),
+      body: Stack(
+        children: [
+          CustomScrollView(
+            key: PageStorageKey('name-studio-$_mode-${_styleMode.name}'),
+            controller: _activeScrollController,
+            primary: false,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+            physics: const ClampingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 34, 0),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    _nameField(),
+                    const SizedBox(height: 14),
+                    SegmentedButton<int>(
+                      segments: const [
+                        ButtonSegment(
+                          value: 0,
+                          label: Text('Designs'),
+                          icon: Icon(Icons.auto_awesome_rounded),
+                        ),
+                        ButtonSegment(
+                          value: 1,
+                          label: Text('Font styles'),
+                          icon: Icon(Icons.text_fields_rounded),
+                        ),
+                      ],
+                      selected: {_mode},
+                      onSelectionChanged: (selection) =>
+                          setState(() => _mode = selection.first),
                     ),
-                    ButtonSegment(
-                      value: 1,
-                      label: Text('Font styles'),
-                      icon: Icon(Icons.text_fields_rounded),
-                    ),
-                  ],
-                  selected: {_mode},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _mode = selection.first),
+                    const SizedBox(height: 16),
+                    if (_mode == 0) ..._designControls(context, nameChanged),
+                    if (_mode == 1) ..._fontModeIntro(context),
+                    if (_mode == 0 && _notes.isNotEmpty)
+                      for (final note in _notes)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Text(
+                            note,
+                            style: const TextStyle(color: Colors.amber),
+                          ),
+                        ),
+                    if (_mode == 0 && _results.isNotEmpty)
+                      _resultsHeader(context),
+                  ]),
                 ),
-                const SizedBox(height: 16),
-                if (_mode == 0) ..._designControls(context, nameChanged),
-                if (_mode == 1) ..._fontModeIntro(context),
-                if (_mode == 0 && _notes.isNotEmpty)
-                  for (final note in _notes)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Text(
-                        note,
-                        style: const TextStyle(color: Colors.amber),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 34, 0),
+                sliver: SliverList.separated(
+                  itemCount: itemCount,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, index) {
+                    if (_mode == 1) {
+                      final style = fontStyles[index];
+                      return DesignCard(
+                        text: style.text,
+                        caption: style.font.label,
+                        isFavorite: _favoriteTexts.contains(style.text),
+                        onCopy: () => _copy(style.text, _styleKind),
+                        onFavorite: () =>
+                            _toggleFavorite(style.text, _styleKind),
+                      );
+                    }
+                    final design = _results[index];
+                    return DesignCard(
+                      text: design.text,
+                      caption: designCaption(design),
+                      hasCaution: design.hasCautions,
+                      useNativeText: _nativeCardPreview,
+                      isFavorite: _favoriteTexts.contains(design.text),
+                      onCopy: () => _copy(design.text, _designKind),
+                      onFavorite: () =>
+                          _toggleFavorite(design.text, _designKind),
+                      onDetails: () => _showDetails(design),
+                    );
+                  },
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 34, 108),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    if (_mode == 0 && _results.isNotEmpty)
+                      Center(
+                        child: GlassButton(
+                          label: 'Generate more',
+                          icon: Icons.add_rounded,
+                          onPressed: () => _generate(more: true),
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      renderingDisclaimer,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
                       ),
                     ),
-                if (_mode == 0 && _results.isNotEmpty) _resultsHeader(context),
-              ]),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-            sliver: SliverList.separated(
-              itemCount: itemCount,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (context, index) {
-                if (_mode == 1) {
-                  final style = fontStyles[index];
-                  return DesignCard(
-                    text: style.text,
-                    caption: style.font.label,
-                    isFavorite: _favoriteTexts.contains(style.text),
-                    onCopy: () => _copy(style.text, _styleKind),
-                    onFavorite: () => _toggleFavorite(style.text, _styleKind),
-                  );
-                }
-                final design = _results[index];
-                return DesignCard(
-                  text: design.text,
-                  caption: designCaption(design),
-                  hasCaution: design.hasCautions,
-                  useNativeText: _nativeCardPreview,
-                  isFavorite: _favoriteTexts.contains(design.text),
-                  onCopy: () => _copy(design.text, _designKind),
-                  onFavorite: () => _toggleFavorite(design.text, _designKind),
-                  onDetails: () => _showDetails(design),
-                );
-              },
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                if (_mode == 0 && _results.isNotEmpty)
-                  Center(
-                    child: GlassButton(
-                      label: 'Generate more',
-                      icon: Icons.add_rounded,
-                      onPressed: () => _generate(more: true),
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                const Text(
-                  renderingDisclaimer,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
+                  ]),
                 ),
-              ]),
-            ),
+              ),
+            ],
+          ),
+          Positioned(
+            right: 4,
+            top: 10,
+            bottom: 76,
+            child: _FastScrollRail(controller: _activeScrollController),
           ),
         ],
       ),
@@ -1369,6 +1382,204 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
               PopupMenuItem(value: 'json', child: Text('Export JSON')),
               PopupMenuItem(value: 'share', child: Text('Share all')),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sleek right-edge fast scroll slider with instant Top (▲) and Bottom (▼)
+/// buttons for jumping rapidly through 20/50/100 generated Name Studio cards.
+class _FastScrollRail extends StatefulWidget {
+  const _FastScrollRail({required this.controller});
+
+  final ScrollController controller;
+
+  @override
+  State<_FastScrollRail> createState() => _FastScrollRailState();
+}
+
+class _FastScrollRailState extends State<_FastScrollRail> {
+  final ValueNotifier<double> _fraction = ValueNotifier<double>(0.0);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_sync);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+  }
+
+  @override
+  void didUpdateWidget(covariant _FastScrollRail oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_sync);
+      widget.controller.addListener(_sync);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_sync);
+    _fraction.dispose();
+    super.dispose();
+  }
+
+  void _sync() {
+    if (!mounted || !widget.controller.hasClients) return;
+    final pos = widget.controller.position;
+    final max = pos.maxScrollExtent;
+    _fraction.value = max <= 0 ? 0.0 : (pos.pixels / max).clamp(0.0, 1.0);
+  }
+
+  void _jumpToFraction(double f) {
+    if (!widget.controller.hasClients) return;
+    final pos = widget.controller.position;
+    if (pos.maxScrollExtent <= 0) return;
+    final target = (f.clamp(0.0, 1.0)) * pos.maxScrollExtent;
+    widget.controller.jumpTo(target);
+    _fraction.value = f.clamp(0.0, 1.0);
+  }
+
+  void _jumpTop() {
+    if (!widget.controller.hasClients) return;
+    widget.controller.jumpTo(0);
+    _fraction.value = 0.0;
+  }
+
+  void _jumpBottom() {
+    if (!widget.controller.hasClients) return;
+    final max = widget.controller.position.maxScrollExtent;
+    widget.controller.jumpTo(max);
+    _fraction.value = max <= 0 ? 0.0 : 1.0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primary = Theme.of(context).colorScheme.primary;
+    final bg = isDark ? const Color(0x88141422) : const Color(0xCCF8FAFC);
+    final border = isDark ? const Color(0x40FFFFFF) : const Color(0x66CBD5E1);
+    final iconColor = isDark ? Colors.white : primary;
+
+    return Container(
+      width: 26,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border, width: 0.8),
+      ),
+      child: Column(
+        children: [
+          Semantics(
+            button: true,
+            label: 'Jump to top',
+            child: InkWell(
+              key: const Key('studio-scroll-top'),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(14),
+              ),
+              onTap: _jumpTop,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Icon(
+                  Icons.keyboard_arrow_up_rounded,
+                  size: 19,
+                  color: iconColor,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const thumbHeight = 36.0;
+                final trackHeight = constraints.maxHeight;
+                final travel = (trackHeight - thumbHeight).clamp(0.0, trackHeight);
+
+                void handlePointer(double localY) {
+                  if (travel <= 0) return;
+                  final f = ((localY - thumbHeight / 2) / travel)
+                      .clamp(0.0, 1.0);
+                  _jumpToFraction(f);
+                }
+
+                return GestureDetector(
+                  key: const Key('studio-scroll-slider'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (d) => handlePointer(d.localPosition.dy),
+                  onVerticalDragUpdate: (d) =>
+                      handlePointer(d.localPosition.dy),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Subtle vertical track line.
+                      Container(
+                        width: 3,
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0x33FFFFFF)
+                              : const Color(0x28000000),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      ValueListenableBuilder<double>(
+                        valueListenable: _fraction,
+                        builder: (context, frac, _) {
+                          final top = frac * travel;
+                          return Positioned(
+                            top: top,
+                            child: Container(
+                              width: 8,
+                              height: thumbHeight,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    primary,
+                                    AppColors.secondary,
+                                  ],
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: primary.withValues(alpha: 0.45),
+                                    blurRadius: 6,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          Semantics(
+            button: true,
+            label: 'Jump to bottom',
+            child: InkWell(
+              key: const Key('studio-scroll-bottom'),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(14),
+              ),
+              onTap: _jumpBottom,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 19,
+                  color: iconColor,
+                ),
+              ),
+            ),
           ),
         ],
       ),
