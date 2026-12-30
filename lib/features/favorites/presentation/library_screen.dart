@@ -229,17 +229,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               child: ListTile(
                                 onTap: () => _copy(entry, strings),
                                 title: Text(entry.title),
-                                subtitle: Text(
-                                  entry.content,
+                                subtitle: UnicodeRichText(
+                                  text: entry.content,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: unicodeTextStyle(
-                                    fontSize: 15,
-                                    height: 1.4,
-                                    color: secondaryText,
-                                    fallback:
-                                        fallbackForCluster(entry.content),
-                                  ),
+                                  fontSize: 15,
+                                  height: 1.4,
+                                  color: secondaryText,
                                 ),
                                 leading: Icon(
                                   entry.kind == 'symbol'

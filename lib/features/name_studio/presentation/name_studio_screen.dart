@@ -1034,6 +1034,15 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                   _generate();
                 },
               ),
+              SwitchListTile(
+                key: const Key('ff-native-preview-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Native preview in cards (slower scroll)'),
+                subtitle: const Text('Tap any card → Details for box-free view'),
+                value: _nativeCardPreview,
+                onChanged: (v) => setState(() => _nativeCardPreview = v),
+              ),
               const SizedBox(height: 6),
               SizedBox(
                 width: double.infinity,
@@ -1121,6 +1130,17 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                   setState(() => _normalMegaDecorative = v);
                   _generate(applySmartIntent: false);
                 },
+              ),
+              SwitchListTile(
+                key: const Key('normal-native-preview-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Native preview in cards (slower scroll)'),
+                subtitle: const Text(
+                  'Fixes hidden math + underline names inside cards',
+                ),
+                value: _nativeCardPreview,
+                onChanged: (v) => setState(() => _nativeCardPreview = v),
               ),
               SizedBox(
                 width: double.infinity,

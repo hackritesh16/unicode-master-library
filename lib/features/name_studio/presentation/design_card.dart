@@ -63,15 +63,12 @@ class DesignCard extends StatelessWidget {
                         height: 1.6,
                         color: colorScheme.onSurface,
                       )
-                    : Text(
-                        text,
+                    : UnicodeRichText(
+                        text: text,
                         textAlign: TextAlign.center,
-                        style: unicodeTextStyle(
-                          fontSize: 22,
-                          height: 1.6,
-                          color: colorScheme.onSurface,
-                          fallback: fallbackForCluster(text),
-                        ),
+                        fontSize: 22,
+                        height: 1.6,
+                        color: colorScheme.onSurface,
                       ),
               ),
               const SizedBox(height: 6),

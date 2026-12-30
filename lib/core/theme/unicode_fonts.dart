@@ -110,6 +110,85 @@ TextStyle unicodeTextStyle({
       height: height,
     );
 
+/// Builds a [TextSpan] where each grapheme cluster gets its own
+/// script-prioritized fallback chain so a leading emoji (e.g. `😈` or `🌷`)
+/// never poisons neighboring math letters + combining marks (`𝑺̳𝒆̳𝒇̳𝒂̳𝒍̳𝒊̳`,
+/// `𝑆̣𝑒̣𝑓̣𝑎̣𝑙̣𝑖̣`) inside Flutter's text shaper.
+TextSpan buildUnicodeTextSpan({
+  required String text,
+  double? fontSize,
+  Color? color,
+  FontWeight? fontWeight,
+  double? height,
+  bool useDeviceFont = false,
+}) {
+  final baseStyle = unicodeTextStyle(
+    fontSize: fontSize,
+    color: color,
+    fontWeight: fontWeight,
+    height: height,
+    useDeviceFont: useDeviceFont,
+  );
+  if (text.isEmpty) return TextSpan(text: '', style: baseStyle);
+  return TextSpan(
+    style: baseStyle,
+    children: [
+      for (final cluster in text.characters)
+        TextSpan(
+          text: cluster,
+          style: baseStyle.copyWith(
+            fontFamily: useDeviceFont ? null : unicodePrimaryFont,
+            fontFamilyFallback: fallbackForCluster(cluster),
+          ),
+        ),
+    ],
+  );
+}
+
+/// Fast pure-Flutter text widget that isolates each grapheme cluster's font
+/// fallback chain (zero PlatformView scroll lag).
+class UnicodeRichText extends StatelessWidget {
+  const UnicodeRichText({
+    required this.text,
+    super.key,
+    this.fontSize,
+    this.color,
+    this.fontWeight,
+    this.height,
+    this.textAlign = TextAlign.start,
+    this.maxLines,
+    this.overflow = TextOverflow.clip,
+    this.useDeviceFont = false,
+  });
+
+  final String text;
+  final double? fontSize;
+  final Color? color;
+  final FontWeight? fontWeight;
+  final double? height;
+  final TextAlign textAlign;
+  final int? maxLines;
+  final TextOverflow overflow;
+  final bool useDeviceFont;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      buildUnicodeTextSpan(
+        text: text,
+        fontSize: fontSize,
+        color: color,
+        fontWeight: fontWeight,
+        height: height,
+        useDeviceFont: useDeviceFont,
+      ),
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+    );
+  }
+}
+
 /// A [TextEditingController] that isolates grapheme clusters into separate
 /// [TextSpan]s with script-prioritized fallbacks. This keeps combining marks
 /// attached to their own base while reducing cross-script fallback bleed.

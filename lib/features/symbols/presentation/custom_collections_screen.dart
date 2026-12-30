@@ -326,15 +326,12 @@ class _CustomCollectionsScreenState
                                     constraints: const BoxConstraints(
                                       maxWidth: 260,
                                     ),
-                                    child: Text(
-                                      item,
+                                    child: UnicodeRichText(
+                                      text: item,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: unicodeTextStyle(
-                                        fontSize: 18,
-                                        color: colorScheme.onSurface,
-                                        fallback: fallbackForCluster(item),
-                                      ),
+                                      fontSize: 18,
+                                      color: colorScheme.onSurface,
                                     ),
                                   ),
                                   onPressed: () => _copy(item, strings),

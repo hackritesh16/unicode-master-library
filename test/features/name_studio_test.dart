@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unicode_master_library/core/text_design/design_engine.dart';
 import 'package:unicode_master_library/core/text_design/design_types.dart';
 import 'package:unicode_master_library/core/text_design/text_fonts.dart';
+import 'package:unicode_master_library/core/theme/unicode_fonts.dart';
 import 'package:unicode_master_library/features/name_studio/presentation/design_card.dart';
 import 'package:unicode_master_library/features/name_studio/presentation/name_studio_screen.dart';
 import 'package:unicode_master_library/services/library_storage_service.dart';
@@ -47,7 +48,7 @@ void main() {
     expect(expected.length, 20);
     expect(find.byType(DesignCard), findsNWidgets(20));
     for (final text in expected) {
-      expect(find.text(text), findsOneWidget, reason: text);
+      expect(find.text(text, findRichText: true), findsOneWidget, reason: text);
     }
   });
 
@@ -62,7 +63,7 @@ void main() {
     await tester.pump();
     // The second round uses seed + 1 and a count of 50.
     final expected = expectedDesigns('Sefali', 6, count: 50);
-    expect(find.text(expected.first), findsOneWidget);
+    expect(find.text(expected.first, findRichText: true), findsOneWidget);
   });
 
   testWidgets('tapping copy puts the exact design on the clipboard',
@@ -118,12 +119,21 @@ void main() {
     await pumpStudio(tester);
     await tester.tap(find.text('Font styles'));
     await tester.pump();
-    expect(find.text(TextFonts.bold.apply('Sefali')), findsOneWidget);
+    expect(
+      find.text(TextFonts.bold.apply('Sefali'), findRichText: true),
+      findsOneWidget,
+    );
 
     await tester.enterText(find.byType(TextField).first, 'NK Player');
     await tester.pump();
-    expect(find.text(TextFonts.bold.apply('NK Player')), findsOneWidget);
-    expect(find.text(TextFonts.script.apply('NK Player')), findsOneWidget);
+    expect(
+      find.text(TextFonts.bold.apply('NK Player'), findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.text(TextFonts.script.apply('NK Player'), findRichText: true),
+      findsOneWidget,
+    );
   });
 
   testWidgets('details sheet shows code points and compatibility advice',
@@ -194,6 +204,10 @@ void main() {
       find.byKey(const Key('normal-advanced-unicode-switch')),
       findsOneWidget,
     );
+    expect(
+      find.byKey(const Key('normal-native-preview-switch')),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('open-normal-letter-studio')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('normal-advanced-unicode-switch')));
@@ -241,5 +255,17 @@ void main() {
     await tester.tap(find.byKey(const Key('studio-scroll-top')));
     await tester.pump();
     expect(state.controller!.offset, 0);
+  });
+
+  test('buildUnicodeTextSpan isolates emoji from math + combining mark runs', () {
+    const sample = '😈 ✘ \u{1D47A}\u0333\u{1D486}\u0333 ✘ 😈';
+    final span = buildUnicodeTextSpan(text: sample, fontSize: 22);
+    expect(span.toPlainText(), sample);
+    final children = span.children!.cast<TextSpan>();
+    // First cluster is 😈 -> Noto Color Emoji first.
+    expect(children.first.style?.fontFamilyFallback?.first, 'Noto Color Emoji');
+    // Math bold italic + double low line cluster gets Noto Sans Math first.
+    final mathSpan = children.firstWhere((c) => c.text == '\u{1D47A}\u0333');
+    expect(mathSpan.style?.fontFamilyFallback?.first, 'Noto Sans Math');
   });
 }
