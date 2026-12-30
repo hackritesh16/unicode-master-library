@@ -57,7 +57,9 @@ class AppShell extends ConsumerWidget {
       },
       child: Scaffold(
         extendBody: true,
-        body: navigationShell,
+        // Isolate PrimaryScrollController so scrolling or returning inside one
+        // tab branch can never reset or hijack another branch's scroll offset.
+        body: PrimaryScrollController.none(child: navigationShell),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
           child: GlassSurface(

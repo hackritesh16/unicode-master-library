@@ -88,6 +88,11 @@ class _BlockListState extends State<_BlockList> {
           child: visible.isEmpty
               ? const Center(child: Text('No block matches that filter.'))
               : ListView.builder(
+                  key: const PageStorageKey('blocks-list'),
+                  primary: false,
+                  physics: const ClampingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
                   itemCount: visible.length,
                   itemBuilder: (context, index) =>

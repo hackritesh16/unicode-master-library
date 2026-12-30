@@ -375,6 +375,7 @@ abstract final class ProNameEngine {
     int? seed,
     bool useLookalikes = true,
     bool useMarks = true,
+    bool advancedUnicode = false,
     String floatingTag = '',
     BlueprintPreset? onlyPreset,
     LookalikeFamily? onlyFamily,
@@ -388,6 +389,7 @@ abstract final class ProNameEngine {
         onlyFamily: onlyFamily,
         useLookalikes: useLookalikes,
         useMarks: useMarks,
+        advancedUnicode: advancedUnicode,
         floatingTag: floatingTag,
         exclude: exclude,
       );
@@ -406,8 +408,18 @@ abstract final class ProNameEngine {
     FreeFireLetterStyle letterStyle,
     bool useInvisibleSpace,
     bool strictLimit,
+    bool advancedUnicode,
     Random rng,
   ) {
+    if (advancedUnicode && letterStyle == FreeFireLetterStyle.auto) {
+      return Lookalikes.applyRandom(
+        word,
+        rng,
+        bmpOnly: strictLimit,
+        advanced: true,
+        chance: 0.92,
+      );
+    }
     switch (letterStyle) {
       case FreeFireLetterStyle.smallCaps:
         return TextFonts.smallCaps.apply(word);
@@ -463,7 +475,7 @@ abstract final class ProNameEngine {
       case FreeFireLetterStyle.spaced:
         final sc = rng.nextBool()
             ? TextFonts.smallCaps.apply(word)
-            : _styleWord(word, FreeFireLetterStyle.cherokee, useInvisibleSpace, strictLimit, rng);
+            : _styleWord(word, FreeFireLetterStyle.cherokee, useInvisibleSpace, strictLimit, advancedUnicode, rng);
         if (!useInvisibleSpace) return sc;
         return sc.runes
             .map(String.fromCharCode)
@@ -474,16 +486,17 @@ abstract final class ProNameEngine {
         final roll = rng.nextDouble();
         if (roll < 0.34) return TextFonts.smallCaps.apply(word);
         if (roll < 0.62) {
-          return _styleWord(word, FreeFireLetterStyle.cherokee, useInvisibleSpace, strictLimit, rng);
+          return _styleWord(word, FreeFireLetterStyle.cherokee, useInvisibleSpace, strictLimit, advancedUnicode, rng);
         }
         if (roll < 0.80) return _mapWithTable(word, _exoticMix);
         if (roll < 0.92) {
-          return _styleWord(word, FreeFireLetterStyle.superTail, useInvisibleSpace, strictLimit, rng);
+          return _styleWord(word, FreeFireLetterStyle.superTail, useInvisibleSpace, strictLimit, advancedUnicode, rng);
         }
         return Lookalikes.applyRandom(
           word,
           rng,
-          bmpOnly: true,
+          bmpOnly: strictLimit,
+          advanced: advancedUnicode,
           chance: 0.55 + rng.nextDouble() * 0.4,
         );
     }
@@ -501,6 +514,7 @@ abstract final class ProNameEngine {
     int? seed,
     bool useInvisibleSpace = true,
     bool strictLimit = true,
+    bool advancedUnicode = false,
     FreeFireStyle style = FreeFireStyle.all,
     FreeFireLetterStyle letterStyle = FreeFireLetterStyle.auto,
     Set<String> exclude = const {},
@@ -576,7 +590,14 @@ abstract final class ProNameEngine {
 
       final styledWords = [
         for (final w in words)
-          _styleWord(w, chosenLetter, useInvisibleSpace, strictLimit, rng),
+          _styleWord(
+            w,
+            chosenLetter,
+            useInvisibleSpace,
+            strictLimit,
+            advancedUnicode,
+            rng,
+          ),
       ];
       final core = styledWords.join(divider);
       final coreSlots = freeFireSlotCount(core);

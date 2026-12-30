@@ -45,13 +45,6 @@ class HomeScreen extends ConsumerWidget {
         push: false,
       ),
       (
-        title: strings.cardFramesTitle,
-        subtitle: strings.cardFramesSubtitle,
-        icon: Icons.style_outlined,
-        route: '/frames',
-        push: true,
-      ),
-      (
         title: strings.cardSymbolsTitle,
         subtitle: strings.cardSymbolsSubtitle,
         icon: Icons.emoji_emotions_outlined,
@@ -77,6 +70,11 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: GlassAppBar(title: Text(strings.appTitle)),
       body: ListView(
+        key: const PageStorageKey('home-list'),
+        primary: false,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         // Extra bottom padding keeps the last card clear of the floating
         // glass navigation bar.
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),

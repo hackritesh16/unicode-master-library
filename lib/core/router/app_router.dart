@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/classic_pad/presentation/classic_pad_screen.dart';
-import '../../features/composer/presentation/composer_screen.dart';
 import '../../features/combining/presentation/combining_lab_screen.dart';
 import '../../features/explorer/presentation/block_characters_screen.dart';
 import '../../features/explorer/presentation/blocks_screen.dart';
@@ -53,10 +52,6 @@ GoRouter createRouter() {
       GoRoute(
         path: '/collections',
         builder: (context, state) => const CustomCollectionsScreen(),
-      ),
-      GoRoute(
-        path: '/frames',
-        builder: (context, state) => const ComposerScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

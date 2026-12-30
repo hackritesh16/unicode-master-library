@@ -46,6 +46,11 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: GlassAppBar(title: Text(strings.settingsTitle)),
       body: ListView(
+        key: const PageStorageKey('settings-list'),
+        primary: false,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
           AppSpacing.md,

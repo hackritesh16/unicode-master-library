@@ -165,6 +165,9 @@ Future<DesignAction?> showDesignDetails(
         builder: (context, controller) {
           return ListView(
             controller: controller,
+            physics: const ClampingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
             children: [
               Center(

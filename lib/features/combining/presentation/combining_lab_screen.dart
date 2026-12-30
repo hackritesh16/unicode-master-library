@@ -62,6 +62,11 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
         ],
       ),
       body: ListView(
+        key: const PageStorageKey('combining-lab-list'),
+        primary: false,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         padding: const EdgeInsets.all(16),
         children: [
           Text(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unicode_master_library/core/text_design/design_engine.dart';
@@ -29,7 +30,9 @@ void main() {
   Future<void> pumpStudio(WidgetTester tester, {int seed = 5}) async {
     tallView(tester);
     await tester.pumpWidget(
-      MaterialApp(home: NameStudioScreen(seed: seed)),
+      ProviderScope(
+        child: MaterialApp(home: NameStudioScreen(seed: seed)),
+      ),
     );
     await tester.pump();
   }
@@ -138,7 +141,9 @@ void main() {
   testWidgets('empty name shows no designs', (tester) async {
     tallView(tester);
     await tester.pumpWidget(
-      const MaterialApp(home: NameStudioScreen(initialName: '', seed: 1)),
+      const ProviderScope(
+        child: MaterialApp(home: NameStudioScreen(initialName: '', seed: 1)),
+      ),
     );
     await tester.pump();
     expect(find.byType(DesignCard), findsNothing);
@@ -153,6 +158,7 @@ void main() {
     await tester.tap(find.text('Pro Bio'));
     await tester.pump();
     expect(find.text('Multi-variant lookalikes'), findsOneWidget);
+    expect(find.byKey(const Key('pro-advanced-unicode-switch')), findsOneWidget);
     expect(find.byType(DesignCard), findsNWidgets(20));
 
     await tester.tap(find.text('Free Fire'));
@@ -167,10 +173,30 @@ void main() {
     expect(find.text('Exotic'), findsOneWidget);
     expect(find.text('Cherokee'), findsOneWidget);
     expect(find.text('Exotic Mix'), findsOneWidget);
+    expect(find.byKey(const Key('ff-advanced-unicode-switch')), findsOneWidget);
+    expect(find.byKey(const Key('open-ff-letter-studio')), findsOneWidget);
     expect(find.textContaining('/ 12 slots'), findsOneWidget);
     expect(find.byType(DesignCard), findsNWidgets(20));
 
+    await tester.tap(find.byKey(const Key('ff-advanced-unicode-switch')));
+    await tester.pump();
+    expect(find.byType(DesignCard), findsNWidgets(20));
+
     await tester.tap(find.text('King'));
+    await tester.pump();
+    expect(find.byType(DesignCard), findsNWidgets(20));
+  });
+
+  testWidgets('Normal mode exposes Advanced Unicode Mode and Letter Studio',
+      (tester) async {
+    await pumpStudio(tester);
+    expect(
+      find.byKey(const Key('normal-advanced-unicode-switch')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('open-normal-letter-studio')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('normal-advanced-unicode-switch')));
     await tester.pump();
     expect(find.byType(DesignCard), findsNWidgets(20));
   });

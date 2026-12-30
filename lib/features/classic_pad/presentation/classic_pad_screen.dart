@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/unicode_fonts.dart';
@@ -25,7 +24,6 @@ enum _Menu {
   export,
   import,
   clearRecent,
-  composer,
 }
 
 /// UnicodePad-style editor: edit box, button row and character tabs.
@@ -472,8 +470,6 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
       case _Menu.clearRecent:
         await _store?.clearRecents();
         if (mounted) setState(() => _recents = const []);
-      case _Menu.composer:
-        await context.push('/frames');
     }
   }
 
@@ -531,10 +527,6 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
                 PopupMenuItem(
                   value: _Menu.clearRecent,
                   child: Text('Clear recent'),
-                ),
-                PopupMenuItem(
-                  value: _Menu.composer,
-                  child: Text('Decorative frames'),
                 ),
               ],
             ),

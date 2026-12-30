@@ -171,6 +171,11 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
             child: symbols.isEmpty
                 ? const Center(child: Text('No matching symbols found'))
                 : GridView.builder(
+                    key: const PageStorageKey('symbol-library-grid'),
+                    primary: false,
+                    physics: const ClampingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(

@@ -44,8 +44,6 @@ class AppStrings {
   String get cardStudioSubtitle => _pick('Style your name', 'अपना नाम स्टाइल करें');
   String get cardPadTitle => _pick('Classic Pad', 'क्लासिक पैड');
   String get cardPadSubtitle => _pick('Type any Unicode character', 'कोई भी यूनिकोड अक्षर लिखें');
-  String get cardFramesTitle => _pick('Name Combination Maker', 'कस्टम नाम कॉम्बिनेशन');
-  String get cardFramesSubtitle => _pick('Build custom frames & combos', 'फ्रेम और कॉम्बिनेशन बनाएं');
   String get cardSymbolsTitle => _pick('Emoji & Symbols', 'इमोजी और सिंबल');
   String get cardSymbolsSubtitle => _pick('Browse and copy symbols', 'सिंबल देखें और कॉपी करें');
   String get cardCollectionsTitle => _pick('Custom Collections', 'कस्टम कलेक्शन');

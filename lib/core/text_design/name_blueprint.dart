@@ -141,28 +141,51 @@ abstract final class BlueprintPools {
 
   /// Candidate lookalike twins for a single letter grapheme (always includes
   /// the original letter first so users can revert cleanly).
-  static List<String> twinsFor(String grapheme) {
+  static List<String> twinsFor(
+    String grapheme, {
+    bool advanced = false,
+    bool bmpOnly = false,
+  }) {
     if (grapheme.runes.length != 1) return [grapheme];
     final rune = grapheme.runes.first;
     final seen = <String>{grapheme};
     void add(String value) {
-      if (value.isNotEmpty) seen.add(value);
+      if (value.isEmpty) return;
+      if (bmpOnly && value.codeUnits.length != 1) return;
+      seen.add(value);
     }
 
-    for (final font in [
-      TextFonts.proExotic,
-      TextFonts.bold,
-      TextFonts.boldScript,
-      TextFonts.boldFraktur,
-      TextFonts.doubleStruck,
-      TextFonts.smallCaps,
-      TextFonts.circled,
-      TextFonts.squared,
-    ]) {
+    final fontList = bmpOnly
+        ? [TextFonts.smallCaps, TextFonts.fullwidth, TextFonts.circled]
+        : [
+            TextFonts.proExotic,
+            TextFonts.bold,
+            TextFonts.boldScript,
+            TextFonts.boldFraktur,
+            TextFonts.doubleStruck,
+            TextFonts.monospace,
+            TextFonts.smallCaps,
+            TextFonts.circled,
+            TextFonts.squared,
+          ];
+    for (final font in fontList) {
       add(font.apply(grapheme));
     }
-    for (final alt in Lookalikes.forRune(rune, bmpOnly: false)) {
+    for (final alt in Lookalikes.forRune(
+      rune,
+      bmpOnly: bmpOnly,
+      advanced: advanced,
+    )) {
       add(alt);
+    }
+    if (advanced) {
+      for (final alt in Lookalikes.allVariationsFor(
+        grapheme,
+        bmpOnly: bmpOnly,
+        advanced: true,
+      )) {
+        add(alt);
+      }
     }
     return seen.toList();
   }
@@ -177,14 +200,22 @@ abstract final class NameBlueprintEngine {
     int total,
     LookalikeFamily family,
     Random rng,
-    bool useLookalikes,
-  ) {
+    bool useLookalikes, {
+    bool advancedUnicode = false,
+  }) {
     if (grapheme.runes.length != 1 || isBlankGrapheme(grapheme)) {
       return grapheme;
     }
     final rune = grapheme.runes.first;
     final isAscii = (rune >= 0x41 && rune <= 0x5A) || (rune >= 0x61 && rune <= 0x7A);
     if (!isAscii) return grapheme; // Preserve Hindi/Devanagari/emoji verbatim!
+
+    if (advancedUnicode) {
+      final pool = Lookalikes.forRune(rune, bmpOnly: false, advanced: true);
+      if (pool.isNotEmpty && rng.nextDouble() < 0.85) {
+        return _pick(pool, rng);
+      }
+    }
 
     switch (family) {
       case LookalikeFamily.boldMathGreek:
@@ -241,6 +272,7 @@ abstract final class NameBlueprintEngine {
     required Random rng,
     required bool useLookalikes,
     required bool useMarks,
+    bool advancedUnicode = false,
     bool boxOneHero = false,
     bool doubleRail = false,
     bool arrowPierce = false,
@@ -260,7 +292,15 @@ abstract final class NameBlueprintEngine {
         out.write(' ');
         continue;
       }
-      final display = _styleGlyph(g, i, gs.length, family, rng, useLookalikes);
+      final display = _styleGlyph(
+        g,
+        i,
+        gs.length,
+        family,
+        rng,
+        useLookalikes,
+        advancedUnicode: advancedUnicode,
+      );
       final isEdge = i == 0 || i == gs.length - 1;
       var underline = '';
       var mark = '';
@@ -314,6 +354,7 @@ abstract final class NameBlueprintEngine {
     required Random rng,
     bool useLookalikes = true,
     bool useMarks = true,
+    bool advancedUnicode = false,
     String customTag = '',
   }) {
     final full = words.join(' ');
@@ -334,6 +375,7 @@ abstract final class NameBlueprintEngine {
           rng: rng,
           useLookalikes: useLookalikes,
           useMarks: useMarks,
+          advancedUnicode: advancedUnicode,
           doubleRail: true,
         );
         final emoji = _pick(BlueprintPools.emojiAnchors, rng);
@@ -347,10 +389,11 @@ abstract final class NameBlueprintEngine {
           rng: rng,
           useLookalikes: useLookalikes,
           useMarks: useMarks,
+          advancedUnicode: advancedUnicode,
           boxOneHero: true,
         );
         final rest = words.length > 1
-            ? ' ${_composeCore(words.skip(1).join(' '), family: family, rng: rng, useLookalikes: useLookalikes, useMarks: useMarks)}'
+            ? ' ${_composeCore(words.skip(1).join(' '), family: family, rng: rng, useLookalikes: useLookalikes, useMarks: useMarks, advancedUnicode: advancedUnicode)}'
             : '';
         final tail = _pick(BlueprintPools.tails, rng);
         return '$anchorL$lead $body$rest $tail';
@@ -369,6 +412,7 @@ abstract final class NameBlueprintEngine {
           rng: rng,
           useLookalikes: useLookalikes,
           useMarks: useMarks,
+          advancedUnicode: advancedUnicode,
           arrowPierce: true,
         );
         final mid = _pick(const ['⏤', '⎯', '∴', '⍣', '࿎'], rng);
@@ -382,6 +426,7 @@ abstract final class NameBlueprintEngine {
           rng: rng,
           useLookalikes: useLookalikes,
           useMarks: useMarks,
+          advancedUnicode: advancedUnicode,
         );
         final tail = _pick(BlueprintPools.tails, rng);
         return '$anchorL$line$tag $anchorR $body $line$tail';
@@ -397,9 +442,10 @@ abstract final class NameBlueprintEngine {
                     rng: rng,
                     useLookalikes: useLookalikes,
                     useMarks: useMarks,
+                    advancedUnicode: advancedUnicode,
                   ),
               ].join(' $bridge ')
-            : '$bridge ${_composeCore(full, family: family, rng: rng, useLookalikes: useLookalikes, useMarks: useMarks)}';
+            : '$bridge ${_composeCore(full, family: family, rng: rng, useLookalikes: useLookalikes, useMarks: useMarks, advancedUnicode: advancedUnicode)}';
         const line = '⎯⎯';
         return '$anchorL$line $core $line$anchorR';
 
@@ -410,6 +456,7 @@ abstract final class NameBlueprintEngine {
           rng: rng,
           useLookalikes: useLookalikes,
           useMarks: useMarks,
+          advancedUnicode: advancedUnicode,
         );
         final tail = _pick(BlueprintPools.tails, rng);
         return '$anchorL $body $tail';
@@ -421,6 +468,7 @@ abstract final class NameBlueprintEngine {
           rng: rng,
           useLookalikes: useLookalikes,
           useMarks: false,
+          advancedUnicode: advancedUnicode,
         );
         final spaced = splitGraphemes(full).length <= 9 && rng.nextBool()
             ? splitGraphemes(body).join(' ')
@@ -440,6 +488,7 @@ abstract final class NameBlueprintEngine {
     LookalikeFamily? onlyFamily,
     bool useLookalikes = true,
     bool useMarks = true,
+    bool advancedUnicode = false,
     String floatingTag = '',
     Set<String> exclude = const {},
   }) {
@@ -482,6 +531,7 @@ abstract final class NameBlueprintEngine {
         rng: rng,
         useLookalikes: useLookalikes,
         useMarks: useMarks,
+        advancedUnicode: advancedUnicode,
         customTag: floatingTag,
       );
       if (text.isEmpty || !seen.add(text)) continue;

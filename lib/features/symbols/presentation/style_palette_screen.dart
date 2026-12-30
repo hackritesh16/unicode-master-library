@@ -77,6 +77,11 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
             child: entries.isEmpty
                 ? const Center(child: Text('No matching entries'))
                 : GridView.builder(
+                    key: const PageStorageKey('style-palette-grid'),
+                    primary: false,
+                    physics: const ClampingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,

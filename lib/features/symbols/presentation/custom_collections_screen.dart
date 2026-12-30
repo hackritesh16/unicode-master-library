@@ -198,6 +198,11 @@ class _CustomCollectionsScreenState
           : _collections.isEmpty
               ? _EmptyCollections(strings: strings)
               : ListView.separated(
+                  key: const PageStorageKey('custom-collections-list'),
+                  primary: false,
+                  physics: const ClampingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
                   itemCount: _collections.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),

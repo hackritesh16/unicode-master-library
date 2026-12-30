@@ -53,6 +53,10 @@ class PadGrid extends StatelessWidget {
     if (listMode) {
       return ListView.builder(
         controller: scrollController,
+        primary: false,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         itemCount: itemCount,
         itemBuilder: (context, index) {
           final value = itemAt(index);
@@ -93,6 +97,10 @@ class PadGrid extends StatelessWidget {
     }
     return GridView.builder(
       controller: scrollController,
+      primary: false,
+      physics: const ClampingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
       padding: const EdgeInsets.all(6),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,

@@ -5,6 +5,7 @@ import 'design_themes.dart';
 import 'design_types.dart';
 import 'emoji_catalog.dart';
 import 'graphemes.dart';
+import 'lookalikes.dart';
 import 'text_fonts.dart';
 
 /// Longest name (in user-perceived characters) the engine accepts.
@@ -455,8 +456,24 @@ _Styled _styleLetters(DesignTheme theme, _Context c) {
 
   final fontIds = <String>[];
   final graphemes = <String>[];
+  final useAdvanced = c.request.advancedUnicode;
   for (var i = 0; i < source.length; i++) {
-    graphemes.add(plan[i].apply(recase(source[i])));
+    final g = recase(source[i]);
+    if (useAdvanced && !isBlankGrapheme(g) && g.runes.length == 1) {
+      final choices = Lookalikes.forRune(
+        g.runes.first,
+        bmpOnly: false,
+        advanced: true,
+      );
+      if (choices.isNotEmpty && rng.nextDouble() < 0.78) {
+        graphemes.add(_pick(choices, rng));
+        if (!fontIds.contains('pro_exotic')) {
+          fontIds.add('pro_exotic');
+        }
+        continue;
+      }
+    }
+    graphemes.add(plan[i].apply(g));
     if (!isBlankGrapheme(source[i]) && !fontIds.contains(plan[i].id)) {
       fontIds.add(plan[i].id);
     }

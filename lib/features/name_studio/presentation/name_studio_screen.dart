@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/text_design/advanced_unicode_scanner.dart';
 import '../../../core/text_design/combining_marks.dart' show renderingDisclaimer;
 import '../../../core/text_design/design_engine.dart';
 import '../../../core/text_design/design_themes.dart';
@@ -12,6 +14,7 @@ import '../../../core/text_design/name_blueprint.dart';
 import '../../../core/text_design/pro_name_engine.dart';
 import '../../../core/text_design/text_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../providers/unicode_db_provider.dart';
 import '../../../services/export_formats.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../services/share_service.dart';
@@ -21,7 +24,7 @@ import 'letter_designer_sheet.dart';
 
 /// Name Studio: turns a name into many decorated Unicode designs, or into
 /// every single font style.
-class NameStudioScreen extends StatefulWidget {
+class NameStudioScreen extends ConsumerStatefulWidget {
   const NameStudioScreen({super.key, this.initialName = 'Sefali', this.seed});
 
   final String initialName;
@@ -30,10 +33,10 @@ class NameStudioScreen extends StatefulWidget {
   final int? seed;
 
   @override
-  State<NameStudioScreen> createState() => _NameStudioScreenState();
+  ConsumerState<NameStudioScreen> createState() => _NameStudioScreenState();
 }
 
-class _NameStudioScreenState extends State<NameStudioScreen> {
+class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
   static const _designKind = 'name-design';
   static const _styleKind = 'name-style';
 
@@ -41,11 +44,21 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
   final _customEmojiController = TextEditingController();
   final _floatingTagController = TextEditingController();
 
+  // Separate ScrollControllers preserve each section's exact scroll offset
+  // independently and avoid sharing the root PrimaryScrollController.
+  final _normalScroll = ScrollController();
+  final _proBioScroll = ScrollController();
+  final _freeFireScroll = ScrollController();
+  final _fontStylesScroll = ScrollController();
+
   int _mode = 0; // 0 = designs, 1 = font styles
   NameStudioMode _styleMode = NameStudioMode.normal;
   FreeFireStyle _ffStyle = FreeFireStyle.all;
   FreeFireLetterStyle _ffLetterStyle = FreeFireLetterStyle.auto;
   bool _ffStrictLimit = true;
+  bool _ffAdvancedUnicode = false;
+  bool _proAdvancedUnicode = false;
+  bool _normalAdvancedUnicode = false;
   BlueprintPreset? _proPreset;
   LookalikeFamily? _proFamily;
   bool _nativeCardPreview = false;
@@ -84,7 +97,35 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
     _controller.dispose();
     _customEmojiController.dispose();
     _floatingTagController.dispose();
+    _normalScroll.dispose();
+    _proBioScroll.dispose();
+    _freeFireScroll.dispose();
+    _fontStylesScroll.dispose();
     super.dispose();
+  }
+
+  ScrollController get _activeScrollController {
+    if (_mode == 1) return _fontStylesScroll;
+    return switch (_styleMode) {
+      NameStudioMode.normal => _normalScroll,
+      NameStudioMode.proBio => _proBioScroll,
+      NameStudioMode.freeFire => _freeFireScroll,
+    };
+  }
+
+  /// Scans the downloaded offline Unicode database for extra A–Z / a–z
+  /// lookalikes when Advanced Unicode Mode is enabled. Non-fatal when the DB
+  /// has not been downloaded yet (the large built-in catalog is always active).
+  Future<void> _ensureAdvancedScan() async {
+    try {
+      final db = await ref.read(unicodeDatabaseProvider.future);
+      final added = await AdvancedUnicodeScanner.scanAndMerge(db);
+      if (added > 0 && mounted) {
+        _generate();
+      }
+    } catch (_) {
+      // Built-in Advanced Lookalikes catalog works completely offline.
+    }
   }
 
   // ---- generation -------------------------------------------------------
@@ -114,6 +155,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
       useEmoji: _useEmoji,
       customEmojis: _useEmoji ? _customEmojis() : const [],
       useMarks: _useMarks,
+      advancedUnicode: _normalAdvancedUnicode,
       intensity: _intensity,
       seed: seed == null ? null : seed + _round,
       exclude: exclude,
@@ -138,6 +180,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
           seed: seed == null ? null : seed + _round,
           useLookalikes: _useLookalikes,
           useMarks: _useMarks,
+          advancedUnicode: _proAdvancedUnicode,
           floatingTag: _floatingTagController.text,
           onlyPreset: _proPreset,
           onlyFamily: _proFamily,
@@ -150,6 +193,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
           seed: seed == null ? null : seed + _round,
           useInvisibleSpace: _useFfInvisibleSpace,
           strictLimit: _ffStrictLimit,
+          advancedUnicode: _ffAdvancedUnicode,
           style: _ffStyle,
           letterStyle: _ffLetterStyle,
           exclude: existing,
@@ -354,6 +398,13 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
     return Scaffold(
       appBar: const GlassAppBar(title: Text('Name Studio')),
       body: CustomScrollView(
+        key: PageStorageKey('name-studio-$_mode-${_styleMode.name}'),
+        controller: _activeScrollController,
+        primary: false,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+        physics: const ClampingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -488,6 +539,20 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
           'represent (for example Hindi letters) stay exactly as typed.',
           style: TextStyle(color: AppColors.textSecondary),
         ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () => showLetterDesignerSheet(
+              context,
+              initialName: _controller.text,
+              advancedUnicode: _normalAdvancedUnicode,
+              onRequestScan: _ensureAdvancedScan,
+            ),
+            icon: const Icon(Icons.tune_rounded, size: 18),
+            label: const Text('Customize letter-by-letter'),
+          ),
+        ),
         const SizedBox(height: 14),
       ];
 
@@ -589,10 +654,28 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
                   onPressed: () => showLetterDesignerSheet(
                     context,
                     initialName: _controller.text,
+                    advancedUnicode: _proAdvancedUnicode,
+                    onRequestScan: _ensureAdvancedScan,
                   ),
                   icon: const Icon(Icons.tune_rounded, size: 18),
                   label: const Text('Customize letter-by-letter'),
                 ),
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                key: const Key('pro-advanced-unicode-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Advanced Unicode Mode'),
+                subtitle: const Text(
+                  'Mixes all A–Z / a–z Unicode lookalike variations',
+                ),
+                value: _proAdvancedUnicode,
+                onChanged: (v) {
+                  setState(() => _proAdvancedUnicode = v);
+                  if (v) _ensureAdvancedScan();
+                  _generate();
+                },
               ),
               const SizedBox(height: 8),
               TextField(
@@ -738,6 +821,21 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
                 },
               ),
               SwitchListTile(
+                key: const Key('ff-advanced-unicode-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Advanced Unicode Mode'),
+                subtitle: const Text(
+                  'Uses all available A–Z / a–z lookalike variations',
+                ),
+                value: _ffAdvancedUnicode,
+                onChanged: (v) {
+                  setState(() => _ffAdvancedUnicode = v);
+                  if (v) _ensureAdvancedScan();
+                  _generate();
+                },
+              ),
+              SwitchListTile(
                 key: const Key('ff-strict-limit-switch'),
                 contentPadding: EdgeInsets.zero,
                 dense: true,
@@ -757,6 +855,23 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
                   _generate();
                 },
               ),
+              const SizedBox(height: 6),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const Key('open-ff-letter-studio'),
+                  onPressed: () => showLetterDesignerSheet(
+                    context,
+                    initialName: _controller.text,
+                    freeFireMode: true,
+                    advancedUnicode: _ffAdvancedUnicode,
+                    strictLimit: _ffStrictLimit,
+                    onRequestScan: _ensureAdvancedScan,
+                  ),
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: const Text('Customize letter-by-letter'),
+                ),
+              ),
             ],
           ),
         ),
@@ -768,6 +883,7 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
           height: 42,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
+            primary: false,
             itemCount: DesignThemes.all.length + 1,
             separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
@@ -791,6 +907,45 @@ class _NameStudioScreenState extends State<NameStudioScreen> {
         Text(
           theme?.blurb ?? 'A mix of every theme',
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: 10),
+        GlassSurface(
+          blurEnabled: false,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Column(
+            children: [
+              SwitchListTile(
+                key: const Key('normal-advanced-unicode-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Advanced Unicode Mode'),
+                subtitle: const Text(
+                  'Scans & mixes all A–Z / a–z Unicode lookalike variations',
+                ),
+                value: _normalAdvancedUnicode,
+                onChanged: (v) {
+                  setState(() => _normalAdvancedUnicode = v);
+                  if (v) _ensureAdvancedScan();
+                  _generate();
+                },
+              ),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  key: const Key('open-normal-letter-studio'),
+                  onPressed: () => showLetterDesignerSheet(
+                    context,
+                    initialName: _controller.text,
+                    advancedUnicode: _normalAdvancedUnicode,
+                    onRequestScan: _ensureAdvancedScan,
+                  ),
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: const Text('Customize letter-by-letter'),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
         const SizedBox(height: 14),
         GlassSurface(

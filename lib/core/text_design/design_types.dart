@@ -167,6 +167,7 @@ class DesignRequest {
     this.useEmoji = true,
     this.customEmojis = const [],
     this.useMarks = true,
+    this.advancedUnicode = false,
     this.intensity = DecorIntensity.balanced,
     this.seed,
     this.exclude = const {},
@@ -191,6 +192,10 @@ class DesignRequest {
 
   /// When false no combining marks are used on letters or lines.
   final bool useMarks;
+
+  /// When true, mixes extended Unicode lookalike variations across A–Z / a–z
+  /// (including DB-scanned variations when available).
+  final bool advancedUnicode;
 
   final DecorIntensity intensity;
 

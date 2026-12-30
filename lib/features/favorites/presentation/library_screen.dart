@@ -20,6 +20,8 @@ class LibraryScreen extends ConsumerStatefulWidget {
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _searchController = TextEditingController();
+  final _favScroll = ScrollController();
+  final _historyScroll = ScrollController();
   LibraryStorageService? _storage;
   List<LibraryEntry> _favorites = const [];
   List<LibraryEntry> _history = const [];
@@ -36,6 +38,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _favScroll.dispose();
+    _historyScroll.dispose();
     super.dispose();
   }
 
@@ -206,6 +210,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           strings: strings,
                         )
                       : ListView.separated(
+                          key: PageStorageKey('library-list-$_tab'),
+                          controller: _tab == 0 ? _favScroll : _historyScroll,
+                          primary: false,
+                          physics: const ClampingScrollPhysics(
+                            parent: AlwaysScrollableScrollPhysics(),
+                          ),
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
                           itemCount: entries.length,
                           separatorBuilder: (_, __) =>
