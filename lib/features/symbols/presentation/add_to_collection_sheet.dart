@@ -68,37 +68,10 @@ class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
   }
 
   Future<void> _createAndAdd() async {
-    final controller = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('New collection'),
-        content: TextField(
-          key: const Key('new-collection-name-input'),
-          controller: controller,
-          autofocus: true,
-          maxLength: 40,
-          decoration: const InputDecoration(
-            labelText: 'Collection name',
-            hintText: 'e.g. Free Fire Names, Pro Bio',
-            counterText: '',
-          ),
-          onSubmitted: (v) => Navigator.of(dialogContext).pop(v),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const Key('new-collection-confirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: const Text('Create & Add'),
-          ),
-        ],
-      ),
+      builder: (_) => const _NewCollectionDialog(),
     );
-    controller.dispose();
     if (name == null || name.trim().isEmpty || _service == null || !mounted) {
       return;
     }
@@ -255,6 +228,53 @@ class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _NewCollectionDialog extends StatefulWidget {
+  const _NewCollectionDialog();
+
+  @override
+  State<_NewCollectionDialog> createState() => _NewCollectionDialogState();
+}
+
+class _NewCollectionDialogState extends State<_NewCollectionDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('New collection'),
+      content: TextField(
+        key: const Key('new-collection-name-input'),
+        controller: _controller,
+        autofocus: true,
+        maxLength: 40,
+        decoration: const InputDecoration(
+          labelText: 'Collection name',
+          hintText: 'e.g. Free Fire Names, Pro Bio',
+          counterText: '',
+        ),
+        onSubmitted: (v) => Navigator.of(context).pop(v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('new-collection-confirm'),
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: const Text('Create & Add'),
+        ),
+      ],
     );
   }
 }
