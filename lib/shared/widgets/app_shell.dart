@@ -19,28 +19,28 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(appStringsProvider);
-    final items = <_NavItemData>[
-      _NavItemData(
+    final items = <GlassNavItem>[
+      GlassNavItem(
         icon: Icons.home_outlined,
         selectedIcon: Icons.home_rounded,
         label: strings.navHome,
       ),
-      _NavItemData(
+      GlassNavItem(
         icon: Icons.auto_awesome_outlined,
         selectedIcon: Icons.auto_awesome_rounded,
         label: strings.navStudio,
       ),
-      _NavItemData(
+      GlassNavItem(
         icon: Icons.edit_outlined,
         selectedIcon: Icons.edit_rounded,
         label: strings.navPad,
       ),
-      _NavItemData(
+      GlassNavItem(
         icon: Icons.bookmarks_outlined,
         selectedIcon: Icons.bookmarks_rounded,
         label: strings.navLibrary,
       ),
-      _NavItemData(
+      GlassNavItem(
         icon: Icons.settings_outlined,
         selectedIcon: Icons.settings_rounded,
         label: strings.navSettings,
@@ -81,8 +81,8 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-class _NavItemData {
-  const _NavItemData({
+class GlassNavItem {
+  const GlassNavItem({
     required this.icon,
     required this.selectedIcon,
     required this.label,
@@ -104,7 +104,7 @@ class GlassSlideNavBar extends StatefulWidget {
   });
 
   final int selectedIndex;
-  final List<_NavItemData> items;
+  final List<GlassNavItem> items;
   final ValueChanged<int> onSelected;
 
   @override
