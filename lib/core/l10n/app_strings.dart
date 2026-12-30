@@ -46,6 +46,8 @@ class AppStrings {
   String get cardPadSubtitle => _pick('Type any Unicode character', 'कोई भी यूनिकोड अक्षर लिखें');
   String get cardSymbolsTitle => _pick('Emoji & Symbols', 'इमोजी और सिंबल');
   String get cardSymbolsSubtitle => _pick('Browse and copy symbols', 'सिंबल देखें और कॉपी करें');
+  String get cardMegaBrowserTitle => _pick('Mega Decorative Browser', 'मेगा डेकोरेटिव ब्राउज़र');
+  String get cardMegaBrowserSubtitle => _pick('Search 3,890+ marks, frames & FF icons', '3,890+ मार्क्स, फ्रेम और FF सिंबल खोजें');
   String get cardCollectionsTitle => _pick('Custom Collections', 'कस्टम कलेक्शन');
   String get cardCollectionsSubtitle => _pick('Group your favorite symbols', 'पसंदीदा सिंबल सेव करें');
   String get cardCombiningTitle => _pick('Combining Marks Lab', 'कंबाइनिंग मार्क्स लैब');

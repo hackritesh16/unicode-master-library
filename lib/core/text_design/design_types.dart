@@ -168,6 +168,7 @@ class DesignRequest {
     this.customEmojis = const [],
     this.useMarks = true,
     this.advancedUnicode = false,
+    this.megaDecorative = false,
     this.intensity = DecorIntensity.balanced,
     this.seed,
     this.exclude = const {},
@@ -196,6 +197,10 @@ class DesignRequest {
   /// When true, mixes extended Unicode lookalike variations across A–Z / a–z
   /// (including DB-scanned variations when available).
   final bool advancedUnicode;
+
+  /// When true, unlocks the expanded mega decorative wraps, anchors, rails and
+  /// arrows curated from the extended Unicode symbol collection.
+  final bool megaDecorative;
 
   final DecorIntensity intensity;
 

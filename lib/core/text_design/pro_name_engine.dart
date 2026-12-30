@@ -3,6 +3,7 @@ import 'dart:math';
 import 'combining_marks.dart';
 import 'design_types.dart';
 import 'lookalikes.dart';
+import 'mega_decorative_catalog.dart';
 import 'name_blueprint.dart';
 import 'text_fonts.dart';
 
@@ -376,6 +377,7 @@ abstract final class ProNameEngine {
     bool useLookalikes = true,
     bool useMarks = true,
     bool advancedUnicode = false,
+    bool megaDecorative = false,
     String floatingTag = '',
     BlueprintPreset? onlyPreset,
     LookalikeFamily? onlyFamily,
@@ -390,6 +392,7 @@ abstract final class ProNameEngine {
         useLookalikes: useLookalikes,
         useMarks: useMarks,
         advancedUnicode: advancedUnicode,
+        megaDecorative: megaDecorative,
         floatingTag: floatingTag,
         exclude: exclude,
       );
@@ -515,6 +518,7 @@ abstract final class ProNameEngine {
     bool useInvisibleSpace = true,
     bool strictLimit = true,
     bool advancedUnicode = false,
+    bool megaDecorative = false,
     FreeFireStyle style = FreeFireStyle.all,
     FreeFireLetterStyle letterStyle = FreeFireLetterStyle.auto,
     Set<String> exclude = const {},
@@ -554,8 +558,17 @@ abstract final class ProNameEngine {
 
     final matchingTemplates =
         baseTemplates.where((t) => t.matches(style)).toList();
-    final templatePool =
-        matchingTemplates.isNotEmpty ? matchingTemplates : baseTemplates;
+    final extraMega = megaDecorative
+        ? [
+            for (final (l, r) in MegaDecorativeCatalog.megaWraps)
+              _FfTemplate(l, '', r),
+            for (final a in MegaDecorativeCatalog.megaArrows.take(18))
+              _FfTemplate(a, '', a),
+          ]
+        : const <_FfTemplate>[];
+    final templatePool = matchingTemplates.isNotEmpty
+        ? [...matchingTemplates, ...extraMega]
+        : [...baseTemplates, ...extraMega];
 
     final effectiveStyle =
         (strictLimit && letterStyle == FreeFireLetterStyle.mono)

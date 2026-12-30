@@ -4,6 +4,7 @@ import 'combining_marks.dart';
 import 'design_types.dart';
 import 'graphemes.dart';
 import 'lookalikes.dart';
+import 'mega_decorative_catalog.dart';
 import 'text_fonts.dart';
 
 /// Matched-weight lookalike families so mixed letters inside a name keep
@@ -355,11 +356,18 @@ abstract final class NameBlueprintEngine {
     bool useLookalikes = true,
     bool useMarks = true,
     bool advancedUnicode = false,
+    bool megaDecorative = false,
     String customTag = '',
   }) {
     final full = words.join(' ');
-    final anchorL = _pick(BlueprintPools.anchors, rng);
-    final anchorR = rng.nextBool() ? anchorL : _pick(BlueprintPools.anchors, rng);
+    final anchorPool = megaDecorative
+        ? MegaDecorativeCatalog.megaAnchors
+        : BlueprintPools.anchors;
+    final railPool = megaDecorative
+        ? MegaDecorativeCatalog.megaRails
+        : BlueprintPools.rails;
+    final anchorL = _pick(anchorPool, rng);
+    final anchorR = rng.nextBool() ? anchorL : _pick(anchorPool, rng);
     final tagRaw = customTag.trim().isNotEmpty
         ? customTag.trim()
         : _pick(BlueprintPools.tags, rng);
@@ -367,7 +375,8 @@ abstract final class NameBlueprintEngine {
 
     switch (preset) {
       case BlueprintPreset.doubleRailBanner:
-        final rail = '⎯${useMarks ? '\u0305\u0332' : ''}';
+        final railGlyph = megaDecorative ? _pick(railPool, rng) : '⎯';
+        final rail = '$railGlyph${useMarks ? '\u0305\u0332' : ''}';
         final leadTag = rng.nextBool() ? '$tag ' : '';
         final body = _composeCore(
           full,
@@ -382,7 +391,7 @@ abstract final class NameBlueprintEngine {
         return '$anchorL$rail$leadTag$body$rail$emoji$anchorR';
 
       case BlueprintPreset.heroBoxed:
-        final lead = '${_pick(BlueprintPools.rails, rng)}⎯';
+        final lead = '${_pick(railPool, rng)}⎯';
         final body = _composeCore(
           words.first,
           family: family,
@@ -489,6 +498,7 @@ abstract final class NameBlueprintEngine {
     bool useLookalikes = true,
     bool useMarks = true,
     bool advancedUnicode = false,
+    bool megaDecorative = false,
     String floatingTag = '',
     Set<String> exclude = const {},
   }) {
@@ -532,6 +542,7 @@ abstract final class NameBlueprintEngine {
         useLookalikes: useLookalikes,
         useMarks: useMarks,
         advancedUnicode: advancedUnicode,
+        megaDecorative: megaDecorative,
         customTag: floatingTag,
       );
       if (text.isEmpty || !seen.add(text)) continue;

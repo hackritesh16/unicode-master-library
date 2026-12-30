@@ -6,6 +6,7 @@ import 'design_types.dart';
 import 'emoji_catalog.dart';
 import 'graphemes.dart';
 import 'lookalikes.dart';
+import 'mega_decorative_catalog.dart';
 import 'text_fonts.dart';
 
 /// Longest name (in user-perceived characters) the engine accepts.
@@ -278,7 +279,12 @@ GeneratedDesign? _composeOne(DesignTheme theme, _Context c) {
   final lineMarks = <int>{};
   var lineUsed = false;
 
-  if (theme.wraps.isNotEmpty && roll(theme.wrapChance)) {
+  if (c.request.megaDecorative && rng.nextDouble() < 0.42) {
+    final (left, right) = _pick(MegaDecorativeCatalog.megaWraps, rng);
+    final anchor = _pick(MegaDecorativeCatalog.megaAnchors, rng);
+    text = '$anchor$left $text $right$anchor';
+    decor += _decorCount(left) + _decorCount(right) + 2;
+  } else if (theme.wraps.isNotEmpty && roll(theme.wrapChance)) {
     final wrap = _pick(theme.wraps, rng);
     text = '${wrap.left}$text${wrap.right}';
     decor += _decorCount(wrap.left) + _decorCount(wrap.right);

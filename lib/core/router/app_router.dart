@@ -10,6 +10,7 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/name_studio/presentation/name_studio_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/symbols/presentation/custom_collections_screen.dart';
+import '../../features/symbols/presentation/mega_decorative_browser_screen.dart';
 import '../../features/symbols/presentation/symbol_library_screen.dart';
 import '../../features/symbols/presentation/style_palette_screen.dart';
 import '../../shared/widgets/app_shell.dart';
@@ -48,6 +49,13 @@ GoRouter createRouter() {
       GoRoute(
         path: '/style-palette',
         builder: (context, state) => const StylePaletteScreen(),
+      ),
+      GoRoute(
+        path: '/mega-browser',
+        builder: (context, state) => MegaDecorativeBrowserScreen(
+          initialQuery: state.uri.queryParameters['q'] ?? '',
+          initialCategory: state.uri.queryParameters['cat'] ?? 'All',
+        ),
       ),
       GoRoute(
         path: '/collections',

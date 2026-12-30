@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/text_design/advanced_unicode_scanner.dart';
@@ -10,10 +11,13 @@ import '../../../core/text_design/design_themes.dart';
 import '../../../core/text_design/design_types.dart';
 import '../../../core/text_design/emoji_catalog.dart';
 import '../../../core/text_design/graphemes.dart';
+import '../../../core/text_design/lookalikes.dart';
 import '../../../core/text_design/name_blueprint.dart';
 import '../../../core/text_design/pro_name_engine.dart';
+import '../../../core/text_design/smart_query_parser.dart';
 import '../../../core/text_design/text_fonts.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/unicode_fonts.dart';
 import '../../../providers/unicode_db_provider.dart';
 import '../../../services/export_formats.dart';
 import '../../../services/library_storage_service.dart';
@@ -59,6 +63,9 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
   bool _ffAdvancedUnicode = false;
   bool _proAdvancedUnicode = false;
   bool _normalAdvancedUnicode = false;
+  bool _ffMegaDecorative = false;
+  bool _proMegaDecorative = false;
+  bool _normalMegaDecorative = false;
   BlueprintPreset? _proPreset;
   LookalikeFamily? _proFamily;
   bool _nativeCardPreview = false;
@@ -156,31 +163,77 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
       customEmojis: _useEmoji ? _customEmojis() : const [],
       useMarks: _useMarks,
       advancedUnicode: _normalAdvancedUnicode,
+      megaDecorative: _normalMegaDecorative,
       intensity: _intensity,
       seed: seed == null ? null : seed + _round,
       exclude: exclude,
     );
   }
 
-  void _generate({bool more = false}) {
+  void _generate({bool more = false, bool applySmartIntent = true}) {
     FocusScope.of(context).unfocus();
     _round++;
+    String targetName = _controller.text;
+    if (!more && applySmartIntent) {
+      final intent = SmartQueryParser.parse(_controller.text);
+      if (intent.symbolSearchQuery != null) {
+        final q = Uri.encodeQueryComponent(intent.symbolSearchQuery!);
+        context.push('/mega-browser?q=$q');
+        return;
+      }
+      if (intent.name.isNotEmpty) {
+        targetName = intent.name;
+      }
+      if (intent.mode != null) {
+        _styleMode = intent.mode!;
+        _mode = 0;
+      }
+      if (intent.freeFireStyle != null) {
+        _ffStyle = intent.freeFireStyle!;
+      }
+      if (intent.enableAdvancedUnicode) {
+        _normalAdvancedUnicode = true;
+        _proAdvancedUnicode = true;
+        _ffAdvancedUnicode = true;
+        _ensureAdvancedScan();
+      }
+      if (intent.enableMegaDecorative) {
+        _normalMegaDecorative = true;
+        _proMegaDecorative = true;
+        _ffMegaDecorative = true;
+      }
+    }
     final existing = more ? _results.map((d) => d.text).toSet() : <String>{};
     final seed = widget.seed;
     final DesignBatch batch;
     switch (_styleMode) {
       case NameStudioMode.normal:
         batch = DesignEngine.generate(
-          _request(count: _count, exclude: existing),
+          DesignRequest(
+            name: targetName,
+            themeIds: _themeId == null ? const [] : [_themeId!],
+            count: _count,
+            fontIds: _fontIds.toList(),
+            fontMixing: _mixing,
+            useEmoji: _useEmoji,
+            customEmojis: _useEmoji ? _customEmojis() : const [],
+            useMarks: _useMarks,
+            advancedUnicode: _normalAdvancedUnicode,
+            megaDecorative: _normalMegaDecorative,
+            intensity: _intensity,
+            seed: seed == null ? null : seed + _round,
+            exclude: existing,
+          ),
         );
       case NameStudioMode.proBio:
         batch = ProNameEngine.generateProBio(
-          _controller.text,
+          targetName,
           count: _count,
           seed: seed == null ? null : seed + _round,
           useLookalikes: _useLookalikes,
           useMarks: _useMarks,
           advancedUnicode: _proAdvancedUnicode,
+          megaDecorative: _proMegaDecorative,
           floatingTag: _floatingTagController.text,
           onlyPreset: _proPreset,
           onlyFamily: _proFamily,
@@ -188,12 +241,13 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
         );
       case NameStudioMode.freeFire:
         batch = ProNameEngine.generateFreeFire(
-          _controller.text,
+          targetName,
           count: _count,
           seed: seed == null ? null : seed + _round,
           useInvisibleSpace: _useFfInvisibleSpace,
           strictLimit: _ffStrictLimit,
           advancedUnicode: _ffAdvancedUnicode,
+          megaDecorative: _ffMegaDecorative,
           style: _ffStyle,
           letterStyle: _ffLetterStyle,
           exclude: existing,
@@ -202,14 +256,14 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
     setState(() {
       _results = more ? [..._results, ...batch.designs] : batch.designs;
       _notes = batch.notes;
-      _generatedFor = DesignEngine.cleanName(_controller.text);
+      _generatedFor = DesignEngine.cleanName(targetName);
     });
   }
 
   void _setStyleMode(NameStudioMode next) {
     if (_styleMode == next) return;
     _styleMode = next;
-    _generate();
+    _generate(applySmartIntent: false);
   }
 
   // ---- storage, copy, share ---------------------------------------------
@@ -504,32 +558,108 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
   }
 
   Widget _nameField() {
-    return TextField(
-      controller: _controller,
-      maxLength: maxDesignNameLength,
-      textInputAction: TextInputAction.done,
-      onChanged: (_) => setState(() {}),
-      onSubmitted: (_) {
-        if (_mode == 0) {
-          _generate();
-        }
-      },
-      decoration: InputDecoration(
-        labelText: 'Your name',
-        hintText: 'Type a name in any language',
-        counterText: '',
-        prefixIcon: const Icon(Icons.person_outline_rounded),
-        suffixIcon: _controller.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: 'Clear name',
-                icon: const Icon(Icons.close_rounded),
+    final intent = SmartQueryParser.parse(_controller.text);
+    final singleVariations = intent.isSingleLetter
+        ? Lookalikes.allVariationsFor(
+            intent.name,
+            bmpOnly: false,
+            advanced: true,
+          )
+        : const <String>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _controller,
+          maxLength: 80,
+          textInputAction: TextInputAction.search,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) {
+            if (_mode == 0) {
+              _generate();
+            }
+          },
+          decoration: InputDecoration(
+            labelText: 'Your name or request',
+            hintText: 'e.g. Ronak, "Ronak special bio", "A", or "arrow"',
+            counterText: '',
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _controller.text.isEmpty
+                ? IconButton(
+                    tooltip: 'Browse 3,890+ symbols',
+                    icon: const Icon(Icons.manage_search_rounded),
+                    onPressed: () => context.push('/mega-browser'),
+                  )
+                : IconButton(
+                    tooltip: 'Clear name',
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () {
+                      _controller.clear();
+                      setState(() {});
+                    },
+                  ),
+          ),
+        ),
+        if (intent.summary.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              ActionChip(
+                key: const Key('smart-intent-chip'),
+                avatar: Icon(
+                  intent.symbolSearchQuery != null
+                      ? Icons.manage_search_rounded
+                      : Icons.auto_awesome_rounded,
+                  size: 16,
+                ),
+                label: Text(intent.summary),
                 onPressed: () {
-                  _controller.clear();
-                  setState(() {});
+                  if (intent.symbolSearchQuery != null) {
+                    final q =
+                        Uri.encodeQueryComponent(intent.symbolSearchQuery!);
+                    context.push('/mega-browser?q=$q');
+                  } else {
+                    _generate();
+                  }
                 },
               ),
-      ),
+              ActionChip(
+                avatar: const Icon(Icons.manage_search_rounded, size: 16),
+                label: const Text('Mega Browser'),
+                onPressed: () => context.push('/mega-browser'),
+              ),
+            ],
+          ),
+        ],
+        if (singleVariations.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 44,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              primary: false,
+              itemCount: singleVariations.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 6),
+              itemBuilder: (context, index) {
+                final glyph = singleVariations[index];
+                return ActionChip(
+                  label: Text(
+                    glyph,
+                    style: unicodeTextStyle(
+                      fontSize: 18,
+                      color: Theme.of(context).colorScheme.onSurface,
+                      fallback: fallbackForCluster(glyph),
+                    ),
+                  ),
+                  onPressed: () => _copy(glyph, _styleKind),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -674,7 +804,21 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                 onChanged: (v) {
                   setState(() => _proAdvancedUnicode = v);
                   if (v) _ensureAdvancedScan();
-                  _generate();
+                  _generate(applySmartIntent: false);
+                },
+              ),
+              SwitchListTile(
+                key: const Key('pro-mega-decorative-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Mega Decorative Mode'),
+                subtitle: const Text(
+                  'Unlocks expanded anchors, rails, arrows & rare frames',
+                ),
+                value: _proMegaDecorative,
+                onChanged: (v) {
+                  setState(() => _proMegaDecorative = v);
+                  _generate(applySmartIntent: false);
                 },
               ),
               const SizedBox(height: 8),
@@ -832,7 +976,21 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                 onChanged: (v) {
                   setState(() => _ffAdvancedUnicode = v);
                   if (v) _ensureAdvancedScan();
-                  _generate();
+                  _generate(applySmartIntent: false);
+                },
+              ),
+              SwitchListTile(
+                key: const Key('ff-mega-decorative-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Mega Decorative Mode'),
+                subtitle: const Text(
+                  'Adds expanded frames, arrows & decorative wraps',
+                ),
+                value: _ffMegaDecorative,
+                onChanged: (v) {
+                  setState(() => _ffMegaDecorative = v);
+                  _generate(applySmartIntent: false);
                 },
               ),
               SwitchListTile(
@@ -926,7 +1084,21 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                 onChanged: (v) {
                   setState(() => _normalAdvancedUnicode = v);
                   if (v) _ensureAdvancedScan();
-                  _generate();
+                  _generate(applySmartIntent: false);
+                },
+              ),
+              SwitchListTile(
+                key: const Key('normal-mega-decorative-switch'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text('Mega Decorative Mode'),
+                subtitle: const Text(
+                  'Adds expanded frames, brackets, anchors & arrows',
+                ),
+                value: _normalMegaDecorative,
+                onChanged: (v) {
+                  setState(() => _normalMegaDecorative = v);
+                  _generate(applySmartIntent: false);
                 },
               ),
               SizedBox(

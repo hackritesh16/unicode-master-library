@@ -52,6 +52,13 @@ class HomeScreen extends ConsumerWidget {
         push: true,
       ),
       (
+        title: strings.cardMegaBrowserTitle,
+        subtitle: strings.cardMegaBrowserSubtitle,
+        icon: Icons.manage_search_rounded,
+        route: '/mega-browser',
+        push: true,
+      ),
+      (
         title: strings.cardCollectionsTitle,
         subtitle: strings.cardCollectionsSubtitle,
         icon: Icons.collections_bookmark_outlined,
