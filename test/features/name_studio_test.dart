@@ -199,5 +199,16 @@ void main() {
     await tester.tap(find.byKey(const Key('normal-advanced-unicode-switch')));
     await tester.pump();
     expect(find.byType(DesignCard), findsNWidgets(20));
+
+    // Expanding & collapsing Customize decoration must never throw or glitch.
+    await tester.tap(find.byKey(const Key('customize-decoration-toggle')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('FONT STYLES'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('customize-decoration-toggle')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('FONT STYLES'), findsNothing);
   });
 }

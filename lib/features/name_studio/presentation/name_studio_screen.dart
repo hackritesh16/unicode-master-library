@@ -66,6 +66,7 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
   bool _ffMegaDecorative = false;
   bool _proMegaDecorative = false;
   bool _normalMegaDecorative = false;
+  bool _customizeExpanded = false;
   BlueprintPreset? _proPreset;
   LookalikeFamily? _proFamily;
   bool _nativeCardPreview = false;
@@ -1120,17 +1121,83 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        GlassSurface(
-          blurEnabled: false,
-          padding: EdgeInsets.zero,
-          child: Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              title: const Text('Customize decoration'),
-              subtitle: const Text('Fonts, emoji, marks, intensity'),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
-              children: _customizeChildren(context),
+        Container(
+          key: const Key('customize-decoration-card'),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xCC1B1B2E)
+                : const Color(0xE6FFFFFF),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0x40FFFFFF)
+                  : const Color(0x88CBD5E1),
+            ),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  key: const Key('customize-decoration-toggle'),
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () =>
+                      setState(() => _customizeExpanded = !_customizeExpanded),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Customize decoration',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Fonts, emoji, marks, intensity',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface
+                                      .withValues(alpha: 0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          _customizeExpanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_customizeExpanded) ...[
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: _customizeChildren(context),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
