@@ -228,11 +228,14 @@ class _CustomCollectionsScreenState
                         children: [
                           Row(
                             children: [
-                              Icon(
-                                Icons.folder_special_rounded,
+                              IconBadge(
+                                icon: Icons.folder_special_rounded,
                                 color: colorScheme.primary,
+                                size: 40,
+                                iconSize: 20,
+                                radius: 12,
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,17 +249,12 @@ class _CustomCollectionsScreenState
                                             fontWeight: FontWeight.w700,
                                           ),
                                     ),
-                                    Text(
-                                      strings.collectionItemsCount(
+                                    const SizedBox(height: 3),
+                                    StatusPill(
+                                      label: strings.collectionItemsCount(
                                         collection.items.length,
                                       ),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: colorScheme.onSurface
-                                                .withValues(alpha: 0.7),
-                                          ),
+                                      color: colorScheme.secondary,
                                     ),
                                   ],
                                 ),
@@ -504,17 +502,22 @@ class _EmptyCollections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondary =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.68);
+    final scheme = Theme.of(context).colorScheme;
+    final secondary = scheme.onSurfaceVariant;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.collections_bookmark_outlined,
-                size: 48, color: secondary),
-            const SizedBox(height: 14),
+            IconBadge(
+              icon: Icons.collections_bookmark_outlined,
+              color: scheme.primary,
+              size: 64,
+              iconSize: 30,
+              radius: 20,
+            ),
+            const SizedBox(height: 16),
             Text(
               strings.emptyCollectionsTitle,
               style: Theme.of(context).textTheme.titleMedium,

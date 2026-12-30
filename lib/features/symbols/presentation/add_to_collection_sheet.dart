@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../services/symbol_collections_service.dart';
+import '../../../shared/widgets/glass_widgets.dart';
 import '../../classic_pad/presentation/native_unicode_editor.dart';
 
 /// Playlist-style bottom sheet allowing the user to add (or remove) any styled
@@ -104,7 +105,7 @@ class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final secondary = colorScheme.onSurface.withValues(alpha: 0.7);
+    final secondary = colorScheme.onSurfaceVariant;
 
     return SafeArea(
       child: ConstrainedBox(
@@ -126,12 +127,13 @@ class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
               const SizedBox(height: 8),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: colorScheme.surface.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(12),
+                  color: colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: colorScheme.outline.withValues(alpha: 0.4),
+                    color: colorScheme.primary.withValues(alpha: 0.28),
+                    width: 0.9,
                   ),
                 ),
                 child: NativeUnicodeText(
@@ -145,11 +147,14 @@ class _AddToCollectionSheetState extends State<_AddToCollectionSheet> {
               ListTile(
                 key: const Key('create-collection-from-picker'),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                leading: CircleAvatar(
-                  backgroundColor: colorScheme.primary.withValues(alpha: 0.16),
-                  child: Icon(Icons.add_rounded, color: colorScheme.primary),
+                leading: IconBadge(
+                  icon: Icons.add_rounded,
+                  color: colorScheme.primary,
+                  size: 40,
+                  iconSize: 22,
+                  radius: 12,
                 ),
                 title: const Text('New collection'),
                 subtitle: Text(

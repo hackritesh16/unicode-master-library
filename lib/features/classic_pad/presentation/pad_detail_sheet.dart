@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/unicode/code_point.dart';
 import '../domain/pad_logic.dart';
 import 'native_unicode_editor.dart';
@@ -244,12 +245,15 @@ class _PadDetailSheetState extends State<PadDetailSheet> {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      Icon(
-                        _expanded
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
-                        color: colorScheme.primary,
-                        size: 20,
+                      AnimatedRotation(
+                        turns: _expanded ? 0.5 : 0.0,
+                        duration: AppMotion.standard,
+                        curve: AppMotion.easeOut,
+                        child: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: colorScheme.primary,
+                          size: 20,
+                        ),
                       ),
                     ],
                   ),

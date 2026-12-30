@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/theme/app_colors.dart';
-
 /// ChatGPT-style fast scroll navigation overlay for any long list, grid, or
 /// custom scroll view.
 ///
@@ -361,7 +359,9 @@ class _FastScrollOverlayState extends State<FastScrollOverlay> {
                                             end: Alignment.bottomCenter,
                                             colors: [
                                               primary,
-                                              AppColors.secondary,
+                                              Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary,
                                             ],
                                           ),
                                           boxShadow: [

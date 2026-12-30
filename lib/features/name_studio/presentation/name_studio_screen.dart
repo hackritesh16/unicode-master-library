@@ -440,7 +440,7 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
 
   TextStyle? _sectionStyle(BuildContext context) =>
       Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             letterSpacing: 1.2,
             fontWeight: FontWeight.w700,
           );
@@ -563,10 +563,10 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                         ),
                       ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       renderingDisclaimer,
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontSize: 12,
                       ),
                     ),
@@ -686,10 +686,10 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
   }
 
   List<Widget> _fontModeIntro(BuildContext context) => [
-        const Text(
+        Text(
           'Every Unicode font style for your name. Characters a style cannot '
           'represent (for example Hindi letters) stay exactly as typed.',
-          style: TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 10),
         SizedBox(
@@ -740,10 +740,13 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 '7-layer blueprint engine: matched lookalike families, '
                 'junction marks, double-rail banners & floating tags.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -946,10 +949,13 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                 ],
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Pro Free Fire combos: ꧁༒…༒꧂, ঔৣ☬…☬ঔৣ, 『ᴾᴿᴼ』…࿐, '
                 '亗ㅤ…ツㅤ亗, Ꭲsㅤ乂ㅤ…→➈, Cherokee & Exotic letter styles.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -1103,7 +1109,10 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
         const SizedBox(height: 6),
         Text(
           theme?.blurb ?? 'A mix of every theme',
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontSize: 12,
+          ),
         ),
         const SizedBox(height: 10),
         GlassSurface(
@@ -1202,6 +1211,14 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                     ),
                     child: Row(
                       children: [
+                        const IconBadge(
+                          icon: Icons.auto_fix_high_rounded,
+                          color: AppAccents.violet,
+                          size: 36,
+                          iconSize: 18,
+                          radius: 10,
+                        ),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1220,17 +1237,17 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                                   fontSize: 12,
                                   color: Theme.of(context)
                                       .colorScheme
-                                      .onSurface
-                                      .withValues(alpha: 0.7),
+                                      .onSurfaceVariant,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Icon(
-                          _customizeExpanded
-                              ? Icons.keyboard_arrow_up_rounded
-                              : Icons.keyboard_arrow_down_rounded,
+                        AnimatedRotation(
+                          turns: _customizeExpanded ? 0.5 : 0.0,
+                          duration: AppMotion.standard,
+                          curve: AppMotion.easeOut,
+                          child: const Icon(Icons.keyboard_arrow_down_rounded),
                         ),
                       ],
                     ),
@@ -1276,11 +1293,14 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
         ),
       ),
       if (nameChanged)
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
           child: Text(
             'The name changed. Tap Generate to update the designs.',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 12,
+            ),
           ),
         ),
       const SizedBox(height: 16),
@@ -1295,9 +1315,12 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
     return [
       Text('FONT STYLES', style: _sectionStyle(context)),
       const SizedBox(height: 4),
-      const Text(
+      Text(
         'None selected means each theme uses its own fonts.',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontSize: 12,
+        ),
       ),
       const SizedBox(height: 8),
       Wrap(

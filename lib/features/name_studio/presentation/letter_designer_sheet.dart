@@ -253,21 +253,23 @@ class _LetterDesignerSheetState extends State<_LetterDesignerSheet> {
                 ),
               ),
               if (widget.freeFireMode) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text(
-                      '$slots / $freeFireMaxSlots Free Fire slots',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: fitsFf ? AppColors.success : AppColors.error,
-                      ),
+                    StatusPill(
+                      label: '$slots / $freeFireMaxSlots Free Fire slots',
+                      color: fitsFf ? AppAccents.emerald : colorScheme.error,
+                      icon: fitsFf
+                          ? Icons.check_circle_rounded
+                          : Icons.warning_amber_rounded,
                     ),
                     const Spacer(),
                     Text(
                       bmpOnly ? '1-slot BMP pool' : 'All Unicode pool',
-                      style: TextStyle(fontSize: 11, color: secondary),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),

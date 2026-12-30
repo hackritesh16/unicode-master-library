@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/text_design/mega_decorative_catalog.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../shared/widgets/combining_mark_glyph.dart';
@@ -89,7 +88,7 @@ class _MegaDecorativeBrowserScreenState
   Widget build(BuildContext context) {
     final entries = MegaDecorativeCatalog.search(_query, category: _category);
     final colorScheme = Theme.of(context).colorScheme;
-    final secondary = colorScheme.onSurface.withValues(alpha: 0.7);
+    final secondary = colorScheme.onSurfaceVariant;
 
     return Scaffold(
       appBar: const GlassAppBar(title: Text('Mega Decorative Browser')),
@@ -146,13 +145,9 @@ class _MegaDecorativeBrowserScreenState
                     style: TextStyle(fontSize: 12, color: secondary),
                   ),
                 ),
-                Text(
-                  '${entries.length}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.secondary,
-                  ),
+                StatusPill(
+                  label: '${entries.length}',
+                  color: colorScheme.secondary,
                 ),
               ],
             ),
@@ -182,18 +177,20 @@ class _MegaDecorativeBrowserScreenState
                     itemBuilder: (context, index) {
                       final entry = entries[index];
                       return Material(
-                        color: colorScheme.surface.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(12),
+                        color: colorScheme.surface.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(14),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           onTap: () => _copy(entry),
                           onLongPress: () => _favorite(entry),
                           child: Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: colorScheme.outline.withValues(alpha: 0.4),
+                                color:
+                                    colorScheme.outline.withValues(alpha: 0.55),
+                                width: 0.9,
                               ),
                             ),
                             child: Column(
