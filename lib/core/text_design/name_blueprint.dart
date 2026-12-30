@@ -628,7 +628,7 @@ abstract final class NameBlueprintEngine {
               ], rng)
             : '⎯⎯';
         final tail = useMarks
-            ? _pick(const [
+            ? _pick([
                 '\uABED\u20E9⍣࿎⎯\u20EA⦁',
                 '\uABED\u0353\u20E9⍣⎯\u20EA$anchorR',
                 '⎯\u20EA$anchorR',
