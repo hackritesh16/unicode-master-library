@@ -5,6 +5,7 @@ import '../../../core/text_design/style_palette.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../shared/widgets/combining_mark_glyph.dart';
+import '../../../shared/widgets/fast_scroll_overlay.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
 class StylePaletteScreen extends StatefulWidget {
@@ -15,8 +16,15 @@ class StylePaletteScreen extends StatefulWidget {
 }
 
 class _StylePaletteScreenState extends State<StylePaletteScreen> {
+  final _scrollController = ScrollController();
   String _category = 'All';
   String _query = '';
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   Future<void> _copy(StylePaletteEntry entry) async {
     await Clipboard.setData(ClipboardData(text: entry.value));
@@ -76,13 +84,17 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
           Expanded(
             child: entries.isEmpty
                 ? const Center(child: Text('No matching entries'))
-                : GridView.builder(
-                    key: const PageStorageKey('style-palette-grid'),
-                    primary: false,
-                    physics: const ClampingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                : FastScrollOverlay(
+                    controller: _scrollController,
+                    bottomInset: 16,
+                    child: GridView.builder(
+                      key: const PageStorageKey('style-palette-grid'),
+                      controller: _scrollController,
+                      primary: false,
+                      physics: const ClampingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 34, 24),
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       crossAxisSpacing: 10,
@@ -147,6 +159,7 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
                       );
                     },
                   ),
+                ),
           ),
         ],
       ),

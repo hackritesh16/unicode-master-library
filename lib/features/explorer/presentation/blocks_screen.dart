@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../database/unicode_library_repository.dart';
 import '../../../providers/unicode_library_provider.dart';
+import '../../../shared/widgets/fast_scroll_overlay.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
 /// Lists every Unicode block with its code point range and how many of its
@@ -46,7 +47,14 @@ class _BlockList extends StatefulWidget {
 }
 
 class _BlockListState extends State<_BlockList> {
+  final _scrollController = ScrollController();
   String _filter = '';
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,16 +95,21 @@ class _BlockListState extends State<_BlockList> {
         Expanded(
           child: visible.isEmpty
               ? const Center(child: Text('No block matches that filter.'))
-              : ListView.builder(
-                  key: const PageStorageKey('blocks-list'),
-                  primary: false,
-                  physics: const ClampingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
+              : FastScrollOverlay(
+                  controller: _scrollController,
+                  bottomInset: 16,
+                  child: ListView.builder(
+                    key: const PageStorageKey('blocks-list'),
+                    controller: _scrollController,
+                    primary: false,
+                    physics: const ClampingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 34, 24),
+                    itemCount: visible.length,
+                    itemBuilder: (context, index) =>
+                        _BlockTile(block: visible[index]),
                   ),
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
-                  itemCount: visible.length,
-                  itemBuilder: (context, index) =>
-                      _BlockTile(block: visible[index]),
                 ),
         ),
       ],

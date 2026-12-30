@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../shared/widgets/combining_mark_glyph.dart';
+import '../../../shared/widgets/fast_scroll_overlay.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
 /// Fast offline browser & search screen over 3,894+ curated decorative Unicode
@@ -159,14 +160,17 @@ class _MegaDecorativeBrowserScreenState
           Expanded(
             child: entries.isEmpty
                 ? const Center(child: Text('No matching symbols found.'))
-                : GridView.builder(
-                    key: PageStorageKey('mega-browser-grid-$_category'),
+                : FastScrollOverlay(
                     controller: _scrollController,
-                    primary: false,
-                    physics: const ClampingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                    bottomInset: 16,
+                    child: GridView.builder(
+                      key: PageStorageKey('mega-browser-grid-$_category'),
+                      controller: _scrollController,
+                      primary: false,
+                      physics: const ClampingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(12, 4, 34, 24),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 4,
@@ -253,6 +257,7 @@ class _MegaDecorativeBrowserScreenState
                       );
                     },
                   ),
+                ),
           ),
         ],
       ),

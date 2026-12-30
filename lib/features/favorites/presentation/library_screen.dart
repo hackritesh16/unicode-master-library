@@ -9,6 +9,7 @@ import '../../../core/theme/unicode_fonts.dart';
 import '../../../providers/app_settings_provider.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../services/share_service.dart';
+import '../../../shared/widgets/fast_scroll_overlay.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 import '../../symbols/presentation/add_to_collection_sheet.dart';
 
@@ -210,18 +211,22 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           isFiltered: _query.trim().isNotEmpty,
                           strings: strings,
                         )
-                      : ListView.separated(
-                          key: PageStorageKey('library-list-$_tab'),
+                      : FastScrollOverlay(
                           controller: _tab == 0 ? _favScroll : _historyScroll,
-                          primary: false,
-                          physics: const ClampingScrollPhysics(
-                            parent: AlwaysScrollableScrollPhysics(),
-                          ),
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
-                          itemCount: entries.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 8),
-                          itemBuilder: (context, index) {
+                          bottomInset: 76,
+                          child: ListView.separated(
+                            key: PageStorageKey('library-list-$_tab'),
+                            controller:
+                                _tab == 0 ? _favScroll : _historyScroll,
+                            primary: false,
+                            physics: const ClampingScrollPhysics(
+                              parent: AlwaysScrollableScrollPhysics(),
+                            ),
+                            padding: const EdgeInsets.fromLTRB(16, 0, 34, 110),
+                            itemCount: entries.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 8),
+                            itemBuilder: (context, index) {
                             final entry = entries[index];
                             return GlassSurface(
                               blurEnabled: false,
@@ -294,6 +299,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             );
                           },
                         ),
+                      ),
                 ),
               ],
             ),

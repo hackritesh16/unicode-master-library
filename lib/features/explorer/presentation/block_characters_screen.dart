@@ -8,6 +8,7 @@ import '../../../core/unicode/code_point.dart';
 import '../../../core/unicode/code_point_class.dart';
 import '../../../database/unicode_explorer_repository.dart';
 import '../../../providers/unicode_library_provider.dart';
+import '../../../shared/widgets/fast_scroll_overlay.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 import '../../classic_pad/presentation/native_unicode_editor.dart';
 
@@ -233,33 +234,37 @@ class _BlockCharactersScreenState extends ConsumerState<BlockCharactersScreen> {
                 : width >= 400
                     ? 4
                     : 3;
-        return GridView.builder(
+        return FastScrollOverlay(
           controller: _scroll,
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            childAspectRatio: 0.88,
+          bottomInset: 16,
+          child: GridView.builder(
+            controller: _scroll,
+            padding: const EdgeInsets.fromLTRB(12, 4, 34, 24),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              childAspectRatio: 0.88,
+            ),
+            itemCount: _entries.length + (_hasMore ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (index >= _entries.length) {
+                return _error != null
+                    ? Center(
+                        child: TextButton(
+                          onPressed: _loadMore,
+                          child: const Text('Retry'),
+                        ),
+                      )
+                    : const Center(child: CircularProgressIndicator());
+              }
+              final entry = _entries[index];
+              return _CharacterTile(
+                entry: entry,
+                onTap: () => _showDetail(entry),
+              );
+            },
           ),
-          itemCount: _entries.length + (_hasMore ? 1 : 0),
-          itemBuilder: (context, index) {
-            if (index >= _entries.length) {
-              return _error != null
-                  ? Center(
-                      child: TextButton(
-                        onPressed: _loadMore,
-                        child: const Text('Retry'),
-                      ),
-                    )
-                  : const Center(child: CircularProgressIndicator());
-            }
-            final entry = _entries[index];
-            return _CharacterTile(
-              entry: entry,
-              onTap: () => _showDetail(entry),
-            );
-          },
         );
       },
     );

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../core/unicode/code_point.dart';
+import '../../../shared/widgets/fast_scroll_overlay.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 import '../../classic_pad/presentation/native_unicode_editor.dart';
 
@@ -17,6 +18,7 @@ class CombiningLabScreen extends StatefulWidget {
 
 class _CombiningLabScreenState extends State<CombiningLabScreen> {
   final _baseController = TextEditingController(text: 'a');
+  final _scrollController = ScrollController();
   final List<CombiningMark> _selected = [];
 
   String get _result => _baseController.text +
@@ -25,6 +27,7 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
   @override
   void dispose() {
     _baseController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -61,13 +64,17 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
           ),
         ],
       ),
-      body: ListView(
-        key: const PageStorageKey('combining-lab-list'),
-        primary: false,
-        physics: const ClampingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        padding: const EdgeInsets.all(16),
+      body: FastScrollOverlay(
+        controller: _scrollController,
+        bottomInset: 16,
+        child: ListView(
+          key: const PageStorageKey('combining-lab-list'),
+          controller: _scrollController,
+          primary: false,
+          physics: const ClampingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 16, 34, 24),
         children: [
           Text(
             'Build a character',
@@ -185,6 +192,7 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

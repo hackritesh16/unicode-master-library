@@ -10,6 +10,7 @@ import '../../../core/unicode/code_point.dart';
 import '../../../providers/app_settings_provider.dart';
 import '../../../services/share_service.dart';
 import '../../../services/symbol_collections_service.dart';
+import '../../../shared/widgets/fast_scroll_overlay.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
 /// Offline manager for user-created groups of Unicode symbols, emojis, and
@@ -24,9 +25,16 @@ class CustomCollectionsScreen extends ConsumerStatefulWidget {
 
 class _CustomCollectionsScreenState
     extends ConsumerState<CustomCollectionsScreen> {
+  final _scrollController = ScrollController();
   SymbolCollectionsService? _service;
   List<SymbolCollection> _collections = const [];
   bool _loading = true;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -197,13 +205,17 @@ class _CustomCollectionsScreenState
           ? const Center(child: CircularProgressIndicator())
           : _collections.isEmpty
               ? _EmptyCollections(strings: strings)
-              : ListView.separated(
-                  key: const PageStorageKey('custom-collections-list'),
-                  primary: false,
-                  physics: const ClampingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics(),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+              : FastScrollOverlay(
+                  controller: _scrollController,
+                  bottomInset: 88,
+                  child: ListView.separated(
+                    key: const PageStorageKey('custom-collections-list'),
+                    controller: _scrollController,
+                    primary: false,
+                    physics: const ClampingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 34, 100),
                   itemCount: _collections.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
@@ -350,6 +362,7 @@ class _CustomCollectionsScreenState
                     );
                   },
                 ),
+              ),
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../services/library_storage_service.dart';
+import '../../../shared/widgets/fast_scroll_overlay.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 import '../domain/symbol_library_data.dart';
 
@@ -18,6 +19,7 @@ class SymbolLibraryScreen extends StatefulWidget {
 
 class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
   final _searchController = TextEditingController();
+  final _scrollController = ScrollController();
   String _category = 'All';
   String _query = '';
   LibraryStorageService? _storage;
@@ -77,6 +79,7 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -170,13 +173,17 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
           Expanded(
             child: symbols.isEmpty
                 ? const Center(child: Text('No matching symbols found'))
-                : GridView.builder(
-                    key: const PageStorageKey('symbol-library-grid'),
-                    primary: false,
-                    physics: const ClampingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                : FastScrollOverlay(
+                    controller: _scrollController,
+                    bottomInset: 16,
+                    child: GridView.builder(
+                      key: const PageStorageKey('symbol-library-grid'),
+                      controller: _scrollController,
+                      primary: false,
+                      physics: const ClampingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 34, 24),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 4,
@@ -245,6 +252,7 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                       );
                     },
                   ),
+                ),
           ),
         ],
       ),
