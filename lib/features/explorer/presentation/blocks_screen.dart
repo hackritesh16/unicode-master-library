@@ -87,7 +87,7 @@ class _BlockListState extends State<_BlockList> {
             child: Text(
               '${visible.length} of ${widget.blocks.length} blocks',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.textSecondary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
           ),
@@ -124,21 +124,34 @@ class _BlockTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final secondary = scheme.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+      child: GlassSurface(
+        blurEnabled: false,
+        padding: EdgeInsets.zero,
+        radius: AppSpacing.radiusInput,
         child: ListTile(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AppColors.outline),
+          leading: const IconBadge(
+            icon: Icons.view_module_rounded,
+            color: AppAccents.indigo,
+            size: 38,
+            iconSize: 19,
+            radius: 10,
           ),
-          title: Text(block.name),
+          title: Text(
+            block.name,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           subtitle: Text(
             '${block.range} · ${block.assignedCount} of ${block.size} assigned',
+            style: TextStyle(color: secondary, fontSize: 12),
           ),
-          trailing: const Icon(Icons.chevron_right_rounded),
+          trailing: Icon(
+            Icons.chevron_right_rounded,
+            color: secondary,
+          ),
           onTap: () => context.push(
             Uri(path: '/block', queryParameters: {'name': block.name})
                 .toString(),
@@ -167,7 +180,11 @@ class _Message extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 48, color: AppColors.textSecondary),
+              Icon(
+                icon,
+                size: 48,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(height: 16),
               Text(message, textAlign: TextAlign.center),
               if (showSettings) ...[

@@ -81,10 +81,12 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Enter a base character, then add one or more Unicode combining '
             'marks. Rendering depends on the font and platform.',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 18),
           TextField(
@@ -97,23 +99,21 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
+          GlassSurface(
+            blurEnabled: false,
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.outline),
-            ),
+            radius: AppSpacing.radiusCard,
             child: Column(
               children: [
-                const Text('LIVE PREVIEW',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.4,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    )),
+                Text(
+                  'LIVE PREVIEW',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    letterSpacing: 1.4,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 NativeUnicodeText(
                   text: _result.isEmpty ? ' ' : _result,
@@ -128,7 +128,9 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
                   _selected.isEmpty
                       ? 'No marks selected'
                       : '${_selected.length} mark(s) applied',
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
@@ -146,8 +148,12 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
                 child: Text('Choose combining marks',
                     style: Theme.of(context).textTheme.titleMedium),
               ),
-              Text('${_selected.length} selected',
-                  style: const TextStyle(color: AppColors.textSecondary)),
+              Text(
+                '${_selected.length} selected',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -177,17 +183,17 @@ class _CombiningLabScreenState extends State<CombiningLabScreen> {
               formatCodePointSequence(
                 _selected.map((mark) => mark.codePoint),
               ),
-              style: const TextStyle(
-                color: AppColors.secondary,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.secondary,
               ),
             ),
           ],
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Note: combining marks are separate code points. The lab preserves '
             'the order you select; it does not perform Unicode normalization.',
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 12,
             ),
           ),
@@ -222,9 +228,14 @@ class _MarkGroup extends StatelessWidget {
           const SizedBox(height: 8),
           ...marks.map((mark) {
             final active = selected.contains(mark);
+            final scheme = Theme.of(context).colorScheme;
+            final secondary = scheme.onSurfaceVariant;
+            final isDark = Theme.of(context).brightness == Brightness.dark;
             return Card(
-              margin: const EdgeInsets.only(bottom: 6),
-              color: active ? AppColors.surfaceHigh : AppColors.surface,
+              margin: const EdgeInsets.only(bottom: 8),
+              color: active
+                  ? scheme.primary.withValues(alpha: isDark ? 0.22 : 0.10)
+                  : (isDark ? const Color(0xC2141626) : scheme.surface),
               child: ListTile(
                 onTap: () => onTap(mark),
                 leading: Container(
@@ -232,14 +243,19 @@ class _MarkGroup extends StatelessWidget {
                   height: 42,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(10),
+                    color: scheme.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(11),
+                    border: Border.all(
+                      color: active
+                          ? scheme.primary.withValues(alpha: 0.5)
+                          : scheme.outlineVariant,
+                    ),
                   ),
                   child: Text(
                     mark.glyph,
                     style: unicodeTextStyle(
                       fontSize: 25,
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: scheme.onSurface,
                       fallback: fallbackForCluster(mark.glyph),
                     ),
                   ),
@@ -247,14 +263,16 @@ class _MarkGroup extends StatelessWidget {
                 title: Text(mark.name),
                 subtitle: Text(
                   '${formatCodePoint(mark.codePoint)} • CCC ${mark.combiningClass}',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: secondary,
                     fontSize: 11,
                   ),
                 ),
                 trailing: Icon(
-                  active ? Icons.check_circle : Icons.add_circle_outline,
-                  color: active ? AppColors.primary : AppColors.textSecondary,
+                  active
+                      ? Icons.check_circle_rounded
+                      : Icons.add_circle_outline_rounded,
+                  color: active ? scheme.primary : secondary,
                 ),
               ),
             );

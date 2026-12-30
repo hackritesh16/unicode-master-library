@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/unicode_fonts.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/unicode/code_point.dart';
 import '../../../providers/unicode_library_provider.dart';
 import '../../../services/library_storage_service.dart';
@@ -536,54 +537,70 @@ class _ClassicPadScreenState extends ConsumerState<ClassicPadScreen>
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: NativeUnicodeEditor(
-                        fieldKey: const Key('pad-editor'),
-                        controller: _controller,
-                        textSize: _settings.textSize,
-                        textColor: Theme.of(context).colorScheme.onSurface,
-                        underlineColor: Theme.of(context).colorScheme.primary,
-                        hintText: '',
-                        multiline: _settings.multiline,
-                        noKeyboard: _settings.noKeyboard,
-                        useDeviceFont: _settings.useDeviceFont,
-                        useNative: _settings.nativeEditor,
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                child: GlassSurface(
+                  blurEnabled: false,
+                  padding: const EdgeInsets.fromLTRB(12, 8, 4, 2),
+                  radius: AppSpacing.radiusCard,
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: NativeUnicodeEditor(
+                              fieldKey: const Key('pad-editor'),
+                              controller: _controller,
+                              textSize: _settings.textSize,
+                              textColor:
+                                  Theme.of(context).colorScheme.onSurface,
+                              underlineColor:
+                                  Theme.of(context).colorScheme.primary,
+                              hintText: '',
+                              multiline: _settings.multiline,
+                              noKeyboard: _settings.noKeyboard,
+                              useDeviceFont: _settings.useDeviceFont,
+                              useNative: _settings.nativeEditor,
+                            ),
+                          ),
+                          if (_settings.clearButton)
+                            IconButton(
+                              tooltip: 'Clear',
+                              onPressed: empty ? null : _controller.clear,
+                              icon: const Icon(Icons.clear_rounded),
+                            ),
+                          IconButton(
+                            tooltip: 'Backspace',
+                            onPressed: empty ? null : _backspace,
+                            icon: const Icon(Icons.backspace_outlined),
+                          ),
+                        ],
                       ),
-                    ),
-                    if (_settings.clearButton)
-                      IconButton(
-                        tooltip: 'Clear',
-                        onPressed: empty ? null : _controller.clear,
-                        icon: const Icon(Icons.clear_rounded),
+                      const Divider(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          TextButton(
+                            onPressed: _paste,
+                            child: const Text('PASTE'),
+                          ),
+                          TextButton(
+                            onPressed: _detailAtCaret,
+                            child: const Text('DETAIL'),
+                          ),
+                          TextButton(
+                            onPressed:
+                                empty ? null : () => _copy(_controller.text),
+                            child: const Text('COPY'),
+                          ),
+                          TextButton(
+                            onPressed: empty ? null : _share,
+                            child: const Text('SHARE'),
+                          ),
+                        ],
                       ),
-                    IconButton(
-                      tooltip: 'Backspace',
-                      onPressed: empty ? null : _backspace,
-                      icon: const Icon(Icons.backspace_outlined),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  TextButton(onPressed: _paste, child: const Text('PASTE')),
-                  TextButton(
-                    onPressed: _detailAtCaret,
-                    child: const Text('DETAIL'),
-                  ),
-                  TextButton(
-                    onPressed: empty ? null : () => _copy(_controller.text),
-                    child: const Text('COPY'),
-                  ),
-                  TextButton(
-                    onPressed: empty ? null : _share,
-                    child: const Text('SHARE'),
-                  ),
-                ],
               ),
               TabBar(
                 controller: _tabController,

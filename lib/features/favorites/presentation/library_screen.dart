@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../providers/app_settings_provider.dart';
 import '../../../services/library_storage_service.dart';
@@ -242,11 +243,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                   height: 1.4,
                                   color: secondaryText,
                                 ),
-                                leading: Icon(
-                                  entry.kind == 'symbol'
-                                      ? Icons.emoji_emotions_outlined
+                                leading: IconBadge(
+                                  icon: entry.kind == 'symbol'
+                                      ? Icons.interests_rounded
                                       : Icons.text_fields_rounded,
-                                  color: colorScheme.primary,
+                                  color: entry.kind == 'symbol'
+                                      ? AppAccents.rose
+                                      : colorScheme.primary,
+                                  size: 38,
+                                  iconSize: 19,
+                                  radius: 10,
                                 ),
                                 trailing: PopupMenuButton<String>(
                                   onSelected: (action) {
@@ -388,43 +394,51 @@ class _EmptyLibrary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondary =
-        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.68);
+    final scheme = Theme.of(context).colorScheme;
+    final secondary = scheme.onSurfaceVariant;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isFiltered
-                  ? Icons.search_off_rounded
-                  : isHistory
-                      ? Icons.history_rounded
-                      : Icons.bookmark_border_rounded,
-              size: 46,
-              color: secondary,
-            ),
-            const SizedBox(height: 14),
-            Text(
-              isFiltered
-                  ? strings.noMatchingItems
-                  : isHistory
-                      ? strings.emptyHistoryTitle
-                      : strings.emptyFavoritesTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (!isFiltered) ...[
-              const SizedBox(height: 6),
-              Text(
-                isHistory
-                    ? strings.emptyHistorySubtitle
-                    : strings.emptyFavoritesSubtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: secondary),
+        child: GlassSurface(
+          blurEnabled: false,
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 30),
+          radius: AppSpacing.radiusCard,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconBadge(
+                icon: isFiltered
+                    ? Icons.search_off_rounded
+                    : isHistory
+                        ? Icons.history_rounded
+                        : Icons.bookmark_border_rounded,
+                color: isHistory ? AppAccents.cyan : scheme.primary,
+                size: 56,
+                iconSize: 28,
+                radius: 16,
               ),
+              const SizedBox(height: 16),
+              Text(
+                isFiltered
+                    ? strings.noMatchingItems
+                    : isHistory
+                        ? strings.emptyHistoryTitle
+                        : strings.emptyFavoritesTitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              if (!isFiltered) ...[
+                const SizedBox(height: 6),
+                Text(
+                  isHistory
+                      ? strings.emptyHistorySubtitle
+                      : strings.emptyFavoritesSubtitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: secondary),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

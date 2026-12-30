@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../shared/widgets/fast_scroll_overlay.dart';
@@ -165,7 +164,9 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                 ),
                 Text(
                   '${symbols.length} items',
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -194,8 +195,13 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                     itemCount: symbols.length,
                     itemBuilder: (context, index) {
                       final item = symbols[index];
+                      final scheme = Theme.of(context).colorScheme;
+                      final secondary = scheme.onSurfaceVariant;
+                      final isDark =
+                          Theme.of(context).brightness == Brightness.dark;
                       return Material(
-                        color: AppColors.surface,
+                        color:
+                            isDark ? const Color(0xC2141626) : scheme.surface,
                         borderRadius: BorderRadius.circular(14),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
@@ -204,7 +210,12 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.outline),
+                              border: Border.all(
+                                color: isDark
+                                    ? const Color(0x26FFFFFF)
+                                    : scheme.outline,
+                                width: 0.9,
+                              ),
                             ),
                             padding: const EdgeInsets.all(6),
                             child: Column(
@@ -220,9 +231,9 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                                       : () => _toggleFavorite(item),
                                   icon: Icon(
                                     _favoriteGlyphs.contains(item.glyph)
-                                        ? Icons.bookmark
-                                        : Icons.bookmark_border,
-                                    color: AppColors.primary,
+                                        ? Icons.bookmark_rounded
+                                        : Icons.bookmark_border_rounded,
+                                    color: scheme.primary,
                                     size: 18,
                                   ),
                                 ),
@@ -230,7 +241,7 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                                   item.glyph,
                                   style: unicodeTextStyle(
                                     fontSize: 29,
-                                    color: Theme.of(context).colorScheme.onSurface,
+                                    color: scheme.onSurface,
                                     fallback: fallbackForCluster(item.glyph),
                                   ),
                                 ),
@@ -240,8 +251,8 @@ class _SymbolLibraryScreenState extends State<SymbolLibraryScreen> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
+                                  style: TextStyle(
+                                    color: secondary,
                                     fontSize: 10,
                                   ),
                                 ),

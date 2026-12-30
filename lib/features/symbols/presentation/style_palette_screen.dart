@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/text_design/style_palette.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../shared/widgets/combining_mark_glyph.dart';
 import '../../../shared/widgets/fast_scroll_overlay.dart';
@@ -76,8 +75,12 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
-                Text('${entries.length} items',
-                    style: const TextStyle(color: AppColors.textSecondary)),
+                Text(
+                  '${entries.length} items',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -104,8 +107,13 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
                     itemCount: entries.length,
                     itemBuilder: (context, index) {
                       final entry = entries[index];
+                      final scheme = Theme.of(context).colorScheme;
+                      final secondary = scheme.onSurfaceVariant;
+                      final isDark =
+                          Theme.of(context).brightness == Brightness.dark;
                       return Material(
-                        color: AppColors.surface,
+                        color:
+                            isDark ? const Color(0xC2141626) : scheme.surface,
                         borderRadius: BorderRadius.circular(14),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
@@ -114,7 +122,12 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.outline),
+                              border: Border.all(
+                                color: isDark
+                                    ? const Color(0x26FFFFFF)
+                                    : scheme.outline,
+                                width: 0.9,
+                              ),
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -123,34 +136,36 @@ class _StylePaletteScreenState extends State<StylePaletteScreen> {
                                     ? CombiningMarkGlyph(
                                         value: entry.value,
                                         size: 34,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface,
+                                        color: scheme.onSurface,
                                       )
                                     : Text(
                                         entry.preview,
                                         style: unicodeTextStyle(
                                           fontSize: 30,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurface,
+                                          color: scheme.onSurface,
                                           fallback:
                                               fallbackForCluster(entry.value),
                                         ),
                                       ),
                                 const SizedBox(height: 6),
-                                Text(entry.name,
+                                Text(
+                                  entry.name,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10,
-                                    color: AppColors.textSecondary,
+                                    color: secondary,
                                   ),
                                 ),
                                 const SizedBox(height: 3),
-                                Text(entry.code,
-                                  style: const TextStyle(fontSize: 9),
+                                Text(
+                                  entry.code,
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.secondary,
+                                  ),
                                 ),
                               ],
                             ),

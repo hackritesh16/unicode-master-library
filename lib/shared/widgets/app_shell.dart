@@ -151,15 +151,28 @@ class _GlassSlideNavBarState extends State<GlassSlideNavBar> {
     final activeColor =
         isDark ? Colors.white : Theme.of(context).colorScheme.primary;
     final inactiveColor = isDark
-        ? Colors.white.withValues(alpha: 0.62)
-        : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.60);
+        ? Colors.white.withValues(alpha: 0.65)
+        : Theme.of(context).colorScheme.onSurfaceVariant;
 
-    return GlassSurface(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-      radius: 27,
-      blurSigma: 14,
-      tint: isDark ? const Color(0x99141422) : const Color(0xE6F8FAFC),
-      child: SizedBox(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(27),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.10),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: GlassSurface(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+        radius: 27,
+        blurSigma: 16,
+        tint: isDark ? const Color(0xC20E101E) : const Color(0xEEF8FAFC),
+        borderColor:
+            isDark ? const Color(0x2EFFFFFF) : const Color(0xB8CBD5E1),
+        child: SizedBox(
         height: 46,
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -291,6 +304,7 @@ class _GlassSlideNavBarState extends State<GlassSlideNavBar> {
           },
         ),
       ),
+    ),
     );
   }
 }

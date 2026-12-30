@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/unicode_fonts.dart';
 import '../../../core/unicode/code_point.dart';
 import '../../../core/unicode/code_point_class.dart';
@@ -152,7 +151,6 @@ class _BlockCharactersScreenState extends ConsumerState<BlockCharactersScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
       showDragHandle: true,
       builder: (context) => _CharacterSheet(entry: entry, detail: detail),
     );
@@ -182,7 +180,7 @@ class _BlockCharactersScreenState extends ConsumerState<BlockCharactersScreen> {
                   '${summary.range} · ${summary.assignedCount} of '
                   '${summary.size} code points assigned',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                 ),
               ),
@@ -322,8 +320,11 @@ class _CharacterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glyph = displayGlyph(entry);
+    final scheme = Theme.of(context).colorScheme;
+    final secondary = scheme.onSurfaceVariant;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: AppColors.surface,
+      color: isDark ? const Color(0xC2141626) : scheme.surface,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -332,7 +333,10 @@ class _CharacterTile extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.outline),
+            border: Border.all(
+              color: isDark ? const Color(0x26FFFFFF) : scheme.outline,
+              width: 0.9,
+            ),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -340,15 +344,15 @@ class _CharacterTile extends StatelessWidget {
               Expanded(
                 child: Center(
                   child: glyph == null
-                      ? const Icon(
+                      ? Icon(
                           Icons.visibility_off_outlined,
-                          color: AppColors.textSecondary,
+                          color: secondary,
                         )
                       : Text(
                           glyph,
                           style: unicodeTextStyle(
                             fontSize: 34,
-                            color: Theme.of(context).colorScheme.onSurface,
+                            color: scheme.onSurface,
                             fallback: fallbackForCluster(glyph),
                           ),
                         ),
@@ -356,10 +360,10 @@ class _CharacterTile extends StatelessWidget {
               ),
               Text(
                 entry.code,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
-                  color: AppColors.secondary,
-                  fontWeight: FontWeight.w600,
+                  color: scheme.secondary,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 3),
@@ -368,7 +372,7 @@ class _CharacterTile extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 10),
+                style: TextStyle(fontSize: 9.5, color: secondary),
               ),
             ],
           ),
@@ -400,7 +404,9 @@ class _CharacterSheet extends StatelessWidget {
                 width: 112,
                 child: Text(
                   label,
-                  style: const TextStyle(color: AppColors.textSecondary),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
               Expanded(child: Text(value)),
@@ -485,7 +491,11 @@ class _Note extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 42, color: AppColors.textSecondary),
+              Icon(
+                icon,
+                size: 42,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(height: 12),
               Text(message, textAlign: TextAlign.center),
               if (onRetry != null) ...[

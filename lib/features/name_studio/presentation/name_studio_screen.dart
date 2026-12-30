@@ -892,16 +892,24 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      _ffStrictLimit
-                          ? 'Free Fire limit: $ffSlots / $freeFireMaxSlots slots'
-                          : 'Extended FF / Clan Bio ($ffSlots slots typed)',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: (!_ffStrictLimit || ffSlots <= freeFireMaxSlots)
-                            ? AppColors.success
-                            : AppColors.error,
-                      ),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        StatusPill(
+                          label: _ffStrictLimit
+                              ? 'Free Fire limit: $ffSlots / $freeFireMaxSlots slots'
+                              : 'Extended FF / Clan Bio ($ffSlots slots typed)',
+                          color: (!_ffStrictLimit ||
+                                  ffSlots <= freeFireMaxSlots)
+                              ? AppAccents.emerald
+                              : Theme.of(context).colorScheme.error,
+                          icon: (!_ffStrictLimit ||
+                                  ffSlots <= freeFireMaxSlots)
+                              ? Icons.check_circle_rounded
+                              : Icons.warning_amber_rounded,
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -1166,13 +1174,14 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
           key: const Key('customize-decoration-card'),
           decoration: BoxDecoration(
             color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xCC1B1B2E)
-                : const Color(0xE6FFFFFF),
-            borderRadius: BorderRadius.circular(18),
+                ? const Color(0xC2141626)
+                : const Color(0xEBFFFFFF),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
             border: Border.all(
               color: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0x40FFFFFF)
-                  : const Color(0x88CBD5E1),
+                  ? const Color(0x2BFFFFFF)
+                  : const Color(0xB8CBD5E1),
+              width: 0.9,
             ),
           ),
           child: Material(

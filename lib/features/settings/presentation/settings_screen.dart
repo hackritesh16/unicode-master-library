@@ -34,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
     final strings = ref.watch(appStringsProvider);
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final secondaryText = colorScheme.onSurface.withValues(alpha: 0.7);
+    final secondaryText = colorScheme.onSurfaceVariant;
 
     final canInstall = state.installedVersion == null &&
         (state.status == UnicodeDbStatus.notInstalled ||
@@ -42,6 +42,34 @@ class SettingsScreen extends ConsumerWidget {
     final updateAvailable = state.status == UnicodeDbStatus.ready &&
         state.latestVersion != null &&
         state.latestVersion != state.installedVersion;
+
+    final (statusLabel, statusColor, statusIcon) = switch (state.status) {
+      UnicodeDbStatus.ready => (
+          'READY',
+          AppAccents.emerald,
+          Icons.check_circle_rounded,
+        ),
+      UnicodeDbStatus.installing => (
+          'SYNCING',
+          AppAccents.cyan,
+          Icons.downloading_rounded,
+        ),
+      UnicodeDbStatus.failed => (
+          'ERROR',
+          colorScheme.error,
+          Icons.error_outline_rounded,
+        ),
+      UnicodeDbStatus.checking => (
+          'CHECKING',
+          secondaryText,
+          Icons.hourglass_top_rounded,
+        ),
+      UnicodeDbStatus.notInstalled => (
+          'OPTIONAL',
+          AppAccents.amber,
+          Icons.cloud_download_outlined,
+        ),
+    };
 
     return Scaffold(
       appBar: GlassAppBar(title: Text(strings.settingsTitle)),
@@ -55,7 +83,7 @@ class SettingsScreen extends ConsumerWidget {
           AppSpacing.md,
           AppSpacing.md,
           AppSpacing.md,
-          110,
+          AppSpacing.navClearance,
         ),
         children: [
           GlassSurface(
@@ -64,8 +92,25 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(strings.appearanceSection, style: textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    const IconBadge(
+                      icon: Icons.palette_outlined,
+                      color: AppAccents.violet,
+                      size: 34,
+                      iconSize: 18,
+                      radius: 10,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        strings.appearanceSection,
+                        style: textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.ms),
                 SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<ThemeMode>(
@@ -73,17 +118,18 @@ class SettingsScreen extends ConsumerWidget {
                       ButtonSegment(
                         value: ThemeMode.dark,
                         label: Text(strings.themeDark),
-                        icon: const Icon(Icons.dark_mode_outlined),
+                        icon: const Icon(Icons.dark_mode_outlined, size: 17),
                       ),
                       ButtonSegment(
                         value: ThemeMode.light,
                         label: Text(strings.themeLight),
-                        icon: const Icon(Icons.light_mode_outlined),
+                        icon: const Icon(Icons.light_mode_outlined, size: 17),
                       ),
                       ButtonSegment(
                         value: ThemeMode.system,
                         label: Text(strings.themeSystem),
-                        icon: const Icon(Icons.brightness_auto_outlined),
+                        icon: const Icon(Icons.brightness_auto_outlined,
+                            size: 17),
                       ),
                     ],
                     selected: {appSettings.themeMode},
@@ -94,15 +140,32 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.ms),
           GlassSurface(
             blurEnabled: false,
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(strings.languageSection, style: textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    const IconBadge(
+                      icon: Icons.translate_rounded,
+                      color: AppAccents.cyan,
+                      size: 34,
+                      iconSize: 18,
+                      radius: 10,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        strings.languageSection,
+                        style: textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.ms),
                 SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<String>(
@@ -110,12 +173,12 @@ class SettingsScreen extends ConsumerWidget {
                       ButtonSegment(
                         value: 'en',
                         label: Text(strings.languageEnglish),
-                        icon: const Icon(Icons.translate_rounded),
+                        icon: const Icon(Icons.abc_rounded, size: 19),
                       ),
                       ButtonSegment(
                         value: 'hi',
                         label: Text(strings.languageHindi),
-                        icon: const Icon(Icons.language_rounded),
+                        icon: const Icon(Icons.language_rounded, size: 17),
                       ),
                     ],
                     selected: {appSettings.localeCode},
@@ -126,22 +189,47 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.ms),
           GlassSurface(
             blurEnabled: false,
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(strings.unicodeDbSection, style: textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    const IconBadge(
+                      icon: Icons.storage_rounded,
+                      color: AppAccents.indigo,
+                      size: 34,
+                      iconSize: 18,
+                      radius: 10,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        strings.unicodeDbSection,
+                        style: textTheme.titleMedium,
+                      ),
+                    ),
+                    StatusPill(
+                      label: statusLabel,
+                      color: statusColor,
+                      icon: statusIcon,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.ms),
                 Text(
                   _statusLine(state, strings),
                   style: textTheme.bodyMedium?.copyWith(color: secondaryText),
                 ),
                 if (state.status == UnicodeDbStatus.installing) ...[
                   const SizedBox(height: AppSpacing.md),
-                  LinearProgressIndicator(value: state.progress),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(value: state.progress),
+                  ),
                 ],
                 if (state.error != null) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -157,45 +245,74 @@ class SettingsScreen extends ConsumerWidget {
                   runSpacing: AppSpacing.sm,
                   children: [
                     if (canInstall)
-                      FilledButton(
+                      FilledButton.icon(
                         onPressed: controller.install,
-                        child: Text(strings.downloadData),
+                        icon: const Icon(Icons.download_rounded, size: 18),
+                        label: Text(strings.downloadData),
                       ),
                     if (state.status == UnicodeDbStatus.ready)
-                      OutlinedButton(
+                      OutlinedButton.icon(
                         onPressed: controller.checkForUpdate,
-                        child: Text(strings.checkUpdates),
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: Text(strings.checkUpdates),
                       ),
                     if (updateAvailable)
-                      FilledButton(
+                      FilledButton.icon(
                         onPressed: controller.install,
-                        child: Text(strings.updateTo(state.latestVersion!)),
+                        icon: const Icon(Icons.system_update_rounded, size: 18),
+                        label: Text(strings.updateTo(state.latestVersion!)),
                       ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.ms),
           GlassSurface(
             blurEnabled: false,
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(strings.offlinePrivacyTitle, style: textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  strings.offlinePrivacyBody,
-                  style: textTheme.bodySmall?.copyWith(color: secondaryText),
+                const IconBadge(
+                  icon: Icons.verified_user_outlined,
+                  color: AppAccents.emerald,
+                  size: 34,
+                  iconSize: 18,
+                  radius: 10,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.offlinePrivacyTitle,
+                        style: textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        strings.offlinePrivacyBody,
+                        style: textTheme.bodySmall
+                            ?.copyWith(color: secondaryText),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            strings.unicodeAttribution,
-            style: textTheme.bodySmall?.copyWith(color: secondaryText),
+          const SizedBox(height: AppSpacing.lg),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              strings.unicodeAttribution,
+              textAlign: TextAlign.center,
+              style: textTheme.bodySmall?.copyWith(
+                color: secondaryText.withValues(alpha: 0.8),
+                fontSize: 11,
+              ),
+            ),
           ),
         ],
       ),

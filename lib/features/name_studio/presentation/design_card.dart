@@ -10,11 +10,11 @@ import '../../../features/classic_pad/presentation/native_unicode_editor.dart';
 import '../../../services/export_formats.dart';
 import '../../../shared/widgets/glass_widgets.dart';
 
-/// One generated design or font style with one-tap copy.
+/// Gallery-style showcase card for one generated Unicode design or font style.
 ///
-/// Tapping anywhere on the card copies the text; the buttons add favorite and
-/// details. The card is deliberately blur-free: a hundred backdrop filters in
-/// one scrolling list would be slow.
+/// Tapping anywhere on the card copies the text; compact trailing icons toggle
+/// favorite, save to a custom collection, or inspect code points. Deliberately
+/// blur-free so scrolling long result lists stays silky-smooth.
 class DesignCard extends StatelessWidget {
   const DesignCard({
     required this.text,
@@ -41,38 +41,49 @@ class DesignCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final secondary = colorScheme.onSurface.withValues(alpha: 0.7);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
+    final secondary = scheme.onSurfaceVariant;
+    final stageBg = isDark ? const Color(0x55080912) : const Color(0xFFF3F5FC);
+    final hairline = isDark ? const Color(0x1CFFFFFF) : const Color(0xFFE2E8F0);
+
     return GlassSurface(
       blurEnabled: false,
       padding: EdgeInsets.zero,
-      radius: 16,
+      radius: AppSpacing.radiusCard,
       child: InkWell(
         onTap: onCopy,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 6, 4),
-          child: Column(
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: useNativeText
-                    ? NativeUnicodeText(
-                        text: text,
-                        fontSize: 22,
-                        height: 1.6,
-                        color: colorScheme.onSurface,
-                      )
-                    : UnicodeRichText(
-                        text: text,
-                        textAlign: TextAlign.center,
-                        fontSize: 22,
-                        height: 1.6,
-                        color: colorScheme.onSurface,
-                      ),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        child: Column(
+          children: [
+            // Recessed preview stage lets complex marks breathe cleanly.
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              decoration: BoxDecoration(
+                color: stageBg,
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: hairline, width: 0.7),
               ),
-              const SizedBox(height: 6),
-              Row(
+              child: useNativeText
+                  ? NativeUnicodeText(
+                      text: text,
+                      fontSize: 22,
+                      height: 1.6,
+                      color: scheme.onSurface,
+                    )
+                  : UnicodeRichText(
+                      text: text,
+                      textAlign: TextAlign.center,
+                      fontSize: 22,
+                      height: 1.6,
+                      color: scheme.onSurface,
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+              child: Row(
                 children: [
                   Expanded(
                     child: Text(
@@ -81,36 +92,40 @@ class DesignCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: secondary,
-                        fontSize: 12,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                   if (hasCaution)
                     const Tooltip(
                       message: 'Some marks may render differently in other apps',
-                      child: Icon(
-                        Icons.info_outline_rounded,
-                        size: 18,
-                        color: Colors.amber,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 4),
+                        child: Icon(
+                          Icons.info_outline_rounded,
+                          size: 16,
+                          color: AppAccents.amber,
+                        ),
                       ),
                     ),
                   IconButton(
                     tooltip: 'Copy',
                     visualDensity: VisualDensity.compact,
-                    iconSize: 20,
+                    iconSize: 19,
                     onPressed: onCopy,
                     icon: const Icon(Icons.copy_rounded),
                   ),
                   IconButton(
                     tooltip: isFavorite ? 'Remove favorite' : 'Add favorite',
                     visualDensity: VisualDensity.compact,
-                    iconSize: 20,
+                    iconSize: 19,
                     onPressed: onFavorite,
                     icon: Icon(
                       isFavorite
                           ? Icons.favorite_rounded
                           : Icons.favorite_border_rounded,
-                      color: isFavorite ? Colors.pinkAccent : null,
+                      color: isFavorite ? AppAccents.rose : null,
                     ),
                   ),
                   if (onAddToCollection != null)
@@ -125,14 +140,14 @@ class DesignCard extends StatelessWidget {
                     IconButton(
                       tooltip: 'Details',
                       visualDensity: VisualDensity.compact,
-                      iconSize: 20,
+                      iconSize: 19,
                       onPressed: onDetails,
                       icon: const Icon(Icons.more_horiz_rounded),
                     ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -159,46 +174,70 @@ Future<DesignAction?> showDesignDetails(
   return showModalBottomSheet<DesignAction>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+    showDragHandle: true,
     builder: (sheetContext) {
+      final scheme = Theme.of(sheetContext).colorScheme;
+      final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
+      final secondary = scheme.onSurfaceVariant;
+      final inspectorBg =
+          isDark ? const Color(0xFF0A0B14) : const Color(0xFFF3F5FC);
+      final inspectorBorder =
+          isDark ? const Color(0x28FFFFFF) : const Color(0xFFD6DCEB);
+
       return DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.65,
+        initialChildSize: 0.68,
         maxChildSize: 0.92,
-        minChildSize: 0.4,
+        minChildSize: 0.42,
         builder: (context, controller) {
           return ListView(
             controller: controller,
             physics: const ClampingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics(),
             ),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
             children: [
-              Center(
-                child: NativeUnicodeText(
-                  text: design.text,
-                  fontSize: 26,
-                  height: 1.6,
-                  maxLines: 4,
-                  color: Theme.of(context).colorScheme.onSurface,
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                decoration: BoxDecoration(
+                  color: inspectorBg,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                  border: Border.all(color: inspectorBorder, width: 0.9),
+                ),
+                child: Column(
+                  children: [
+                    NativeUnicodeText(
+                      text: design.text,
+                      fontSize: 26,
+                      height: 1.6,
+                      maxLines: 4,
+                      color: scheme.onSurface,
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        StatusPill(
+                          label: designCaption(design),
+                          color: scheme.primary,
+                        ),
+                        StatusPill(
+                          label: '${design.graphemeCount} chars',
+                          color: AppAccents.cyan,
+                        ),
+                        StatusPill(
+                          label: '${design.codePoints.length} cp',
+                          color: secondary,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 6),
-              Center(
-                child: Text(
-                  '${designCaption(design)} · ${design.graphemeCount} characters '
-                  '· ${design.codePoints.length} code points',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
@@ -232,44 +271,43 @@ Future<DesignAction?> showDesignDetails(
                 ),
               ),
               const SizedBox(height: 22),
-              Text(
-                'CODE POINTS',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              SelectableText(
-                ExportFormats.codePointsOf(design.text),
-                style: const TextStyle(
-                  color: AppColors.secondary,
-                  fontFamily: 'monospace',
-                  fontSize: 12,
-                  height: 1.5,
+              SectionHeader(
+                title: 'CODE POINTS',
+                accentColor: scheme.secondary,
+                trailing: TextButton.icon(
+                  onPressed: () => Navigator.of(sheetContext)
+                      .pop(DesignAction.copyCodePoints),
+                  icon: const Icon(Icons.copy_all_rounded, size: 16),
+                  label: const Text('Copy all'),
                 ),
               ),
               const SizedBox(height: 8),
-              TextButton.icon(
-                onPressed: () => Navigator.of(sheetContext)
-                    .pop(DesignAction.copyCodePoints),
-                icon: const Icon(Icons.copy_all_rounded, size: 18),
-                label: const Text('Copy code points'),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: inspectorBg,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusInput),
+                  border: Border.all(color: inspectorBorder, width: 0.9),
+                ),
+                child: SelectableText(
+                  ExportFormats.codePointsOf(design.text),
+                  style: TextStyle(
+                    color: scheme.secondary,
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    height: 1.55,
+                  ),
+                ),
               ),
-              const SizedBox(height: 14),
-              Text(
-                'COMPATIBILITY',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.textSecondary,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
-                    ),
+              const SizedBox(height: 20),
+              const SectionHeader(
+                title: 'COMPATIBILITY',
+                accentColor: AppAccents.amber,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               for (final warning in design.warnings)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -279,17 +317,22 @@ Future<DesignAction?> showDesignDetails(
                             : Icons.info_outline_rounded,
                         size: 18,
                         color: warning.level == WarningLevel.caution
-                            ? Colors.amber
-                            : AppColors.textSecondary,
+                            ? AppAccents.amber
+                            : secondary,
                       ),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(warning.message)),
+                      Expanded(
+                        child: Text(
+                          warning.message,
+                          style: TextStyle(color: scheme.onSurface, fontSize: 13),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              const Text(
+              Text(
                 renderingDisclaimer,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                style: TextStyle(color: secondary, fontSize: 12),
               ),
             ],
           );
