@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unicode_master_library/main.dart';
+import 'package:unicode_master_library/shared/widgets/app_shell.dart';
 
 void main() {
   testWidgets('switches between dark/light theme and English/Hindi UI',
@@ -16,7 +17,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: UnicodeMasterApp()));
     await tester.pumpAndSettle();
 
-    final bar = find.byType(NavigationBar);
+    final bar = find.byType(GlassSlideNavBar);
     await tester.tap(find.descendant(of: bar, matching: find.text('Settings')));
     await tester.pumpAndSettle();
 
