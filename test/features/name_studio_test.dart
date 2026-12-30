@@ -55,6 +55,8 @@ void main() {
   testWidgets('Generate replaces the designs, count selector changes label',
       (tester) async {
     await pumpStudio(tester);
+    await tester.tap(find.byKey(const Key('studio-options-toggle')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('50'));
     await tester.pump();
     expect(find.text('Generate 50 designs'), findsOneWidget);
@@ -159,11 +161,35 @@ void main() {
     expect(find.byType(DesignCard), findsNothing);
   });
 
+  testWidgets('options start compact and expand via arrow toggle',
+      (tester) async {
+    await pumpStudio(tester);
+    expect(find.byKey(const Key('studio-options-toggle')), findsOneWidget);
+    // Compact by default: switches inside Options & Presets are hidden.
+    expect(
+      find.byKey(const Key('normal-advanced-unicode-switch')),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('sig-preset-ribbonButterfly')), findsOneWidget);
+    expect(find.byKey(const Key('sig-preset-signatureArrow')), findsOneWidget);
+    expect(find.byKey(const Key('sig-preset-wingedHalo')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('studio-options-toggle')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('normal-advanced-unicode-switch')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('switches to Pro Bio and Free Fire modes', (tester) async {
     await pumpStudio(tester);
     expect(find.text('Normal'), findsOneWidget);
     expect(find.text('Pro Bio'), findsOneWidget);
     expect(find.text('Free Fire'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('studio-options-toggle')));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Pro Bio'));
     await tester.pump();
@@ -200,6 +226,9 @@ void main() {
   testWidgets('Normal mode exposes Advanced Unicode Mode and Letter Studio',
       (tester) async {
     await pumpStudio(tester);
+    await tester.tap(find.byKey(const Key('studio-options-toggle')));
+    await tester.pumpAndSettle();
+
     expect(
       find.byKey(const Key('normal-advanced-unicode-switch')),
       findsOneWidget,

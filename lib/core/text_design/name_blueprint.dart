@@ -11,6 +11,8 @@ import 'text_fonts.dart';
 /// harmonious stroke thickness and x-height.
 enum LookalikeFamily {
   boldMathGreek('Bold + Greek'),
+  boldItalic('Bold Italic'),
+  boldSerif('Bold Serif'),
   softMixedCase('Mixed Case'),
   smallCapsSuper('Small Caps'),
   gothicHybrid('Gothic Hybrid'),
@@ -21,8 +23,11 @@ enum LookalikeFamily {
 }
 
 /// Intentional 7-layer composition blueprints learned from hand-crafted
-/// UnicodePad / Bk-Tips tutorials and pro bio designs.
+/// UnicodePad / Bk-Tips tutorials and the user's signature pro bio designs.
 enum BlueprintPreset {
+  ribbonButterfly('Ribbon Butterfly'),
+  signatureArrow('Signature Arrow'),
+  wingedHalo('Winged Halo'),
   doubleRailBanner('Double Rail Banner'),
   heroBoxed('Hero Boxed Letter'),
   arrowPierced('Arrow-Pierced Line'),
@@ -33,6 +38,12 @@ enum BlueprintPreset {
 
   const BlueprintPreset(this.label);
   final String label;
+
+  /// True for the 3 flagship handcrafted signature presets.
+  bool get isSignature =>
+      this == ribbonButterfly ||
+      this == signatureArrow ||
+      this == wingedHalo;
 }
 
 /// Per-letter styling state used by both the blueprint engine and the
@@ -118,7 +129,66 @@ abstract final class BlueprintPools {
   static const emojiAnchors = <String>[
     '🔥\u20DD', '🖤\u20DD', '🦋\u20DD', '👑\u20DD', '🌱\u20DD',
     '⭐\u20DD', '💎\u20DD', '🥀', '🕊', '🌸', '⚡', '💀\u20DD',
+    '🎀', '💜', '🪽',
   ];
+
+  // Curated palettes inspired by the user's handcrafted signatures.
+  static const signatureLeadEmojis = <String>[
+    '🌱', '🪽', '🎀', '🦋', '🥀', '🌸', '🕊', '⚡', '🔥', '👑', '💎', '🌙',
+  ];
+  static const signatureMidEmojis = <String>[
+    '🖤', '💜', '🤍', '❤\uFE0F', '💙', '💖', '🌹', '✨', '👑', '🔥', '🦋',
+  ];
+  static const signatureTailEmojis = <String>[
+    '🦋', '🚬', '💜', '🖤', '🕊', '👑', '🌸', '🔥', '💎', '🥀', '✨',
+  ];
+  static const signatureWraps = <(String, String)>[
+    ('⸨', '⸩'),
+    ('⦁⎯', '⎯⃪⦁'),
+    ('⦁⎯', '⎯⦁'),
+    ('⸨᛫', '‹⸩'),
+    ('꧁', '꧂'),
+  ];
+  static const signatureJoiners = <String>[
+    '꯭⏤∴꯭⃝',
+    '──⃜⃜͢⎼⎼⎼⃡⃝꯭',
+    '꯭⏤⍣꯭⃝',
+    '──⃜͢⎼⎼⃡⃝꯭',
+    '꯭⏤࿎꯭⃝',
+  ];
+
+  /// Preview samples of the 3 handcrafted signature presets rendered live for
+  /// any [rawName].
+  static List<({BlueprintPreset preset, String preview, String subtitle})>
+      signaturePreviews(String rawName) {
+    final clean = rawName.trim().isEmpty ? 'Ritesh' : rawName.trim();
+    return [
+      (
+        preset: BlueprintPreset.ribbonButterfly,
+        preview: NameBlueprintEngine.composeSignature(
+          clean,
+          BlueprintPreset.ribbonButterfly,
+        ),
+        subtitle: '⸨᛫──⃜⃜͢⎼⎼⎼⃡⃝꯭🎀꯭…꧊‹🦋⸩',
+      ),
+      (
+        preset: BlueprintPreset.signatureArrow,
+        preview: NameBlueprintEngine.composeSignature(
+          clean,
+          BlueprintPreset.signatureArrow,
+        ),
+        subtitle: '⦁⎯꯭͓⃮⃮⃩🌱꯭⏤∴꯭⃝🖤꯭…⎯⃪⦁',
+      ),
+      (
+        preset: BlueprintPreset.wingedHalo,
+        preview: NameBlueprintEngine.composeSignature(
+          clean,
+          BlueprintPreset.wingedHalo,
+        ),
+        subtitle: '⦁⎯꯭͓⃮🪽꯭⏤∴꯭⃝…꯭⃩⍣💜⎯⦁',
+      ),
+    ];
+  }
 
   static const _superMap = <String, String>{
     'a': 'ᵃ', 'b': 'ᵇ', 'c': 'ᶜ', 'd': 'ᵈ', 'e': 'ᵉ', 'f': 'ᶠ', 'g': 'ᵍ',
@@ -227,6 +297,12 @@ abstract final class NameBlueprintEngine {
           }
         }
         return TextFonts.proExotic.apply(grapheme);
+
+      case LookalikeFamily.boldItalic:
+        return TextFonts.boldItalic.apply(grapheme);
+
+      case LookalikeFamily.boldSerif:
+        return TextFonts.bold.apply(grapheme);
 
       case LookalikeFamily.softMixedCase:
         // Playful contrast like HOTsPOt / Pāla / MUTE Girl.
@@ -347,6 +423,130 @@ abstract final class NameBlueprintEngine {
     return out.toString();
   }
 
+  /// Renders the exact handcrafted signature style for [word] when using the
+  /// canonical icons, or remixes kinetic arrows/underline/emoji when [rng] is
+  /// provided.
+  static String composeSignature(
+    String rawName,
+    BlueprintPreset preset, {
+    Random? rng,
+    bool useMarks = true,
+    bool advancedUnicode = false,
+  }) {
+    final name = rawName.trim().isEmpty ? 'Ritesh' : rawName.trim();
+    final isExact = rng == null;
+
+    String glyphFor(String g, {required bool boldItalic}) {
+      if (g.runes.length != 1 || isBlankGrapheme(g)) return g;
+      final rune = g.runes.first;
+      final isAscii =
+          (rune >= 0x41 && rune <= 0x5A) || (rune >= 0x61 && rune <= 0x7A);
+      if (!isAscii) return g;
+      if (advancedUnicode && rng != null && rng.nextDouble() < 0.45) {
+        final pool = Lookalikes.forRune(rune, bmpOnly: false, advanced: true);
+        if (pool.isNotEmpty) return _pick(pool, rng);
+      }
+      return boldItalic
+          ? TextFonts.boldItalic.apply(g)
+          : TextFonts.bold.apply(g);
+    }
+
+    String kineticBold(String text, {required bool heavy}) {
+      final gs = splitGraphemes(text);
+      final out = StringBuffer();
+      for (var i = 0; i < gs.length; i++) {
+        final g = gs[i];
+        if (isBlankGrapheme(g)) {
+          out.write(' ');
+          continue;
+        }
+        final lower = g.toLowerCase();
+        var styled = glyphFor(g, boldItalic: false);
+        var mark = '';
+        if (useMarks) {
+          if (i == 0) {
+            // Hero initial: bold serif + piercing leftwards arrow overlay.
+            mark = heavy ? '\u20EA\u20EE' : '\u20EA';
+          } else if (lower == 'i' && heavy) {
+            // Iconic breve+X-above 'ĭ꯭̽' signature motif.
+            styled = g == 'I' ? 'Ĭ' : 'ĭ';
+            mark = '\u033D\uABED';
+          } else if (lower == 'i' && !heavy) {
+            mark = i == 1 ? '\u033D\uABED' : '';
+          } else if (lower == 't' || lower == 'h' || lower == 'k') {
+            mark = i == gs.length - 1 ? '' : '\u20EA';
+          } else if (lower == 's' && i < gs.length - 1) {
+            mark = '\uABED';
+          } else if (rng != null && rng.nextDouble() < 0.28 && i < gs.length - 1) {
+            mark = _pick(const ['\uABED', '\u20EA', '\u033D'], rng);
+          }
+        }
+        out.write('$styled$mark');
+      }
+      return out.toString();
+    }
+
+    switch (preset) {
+      case BlueprintPreset.ribbonButterfly:
+        final e1 = isExact
+            ? '🎀'
+            : _pick(BlueprintPools.signatureLeadEmojis, rng);
+        final e2 = isExact
+            ? '🦋'
+            : _pick(BlueprintPools.signatureTailEmojis, rng);
+        final bridge = isExact
+            ? '᛫──\u0362\u20DC\u20DC⎼⎼⎼\u20E1\u20DD\uABED'
+            : _pick(const [
+                '᛫──\u0362\u20DC\u20DC⎼⎼⎼\u20E1\u20DD\uABED',
+                '᛫──\u0362\u20DC⎼⎼⎼\u20E1\u20DD\uABED',
+                '᛫──\u0362\u20DC\u20DC⏤⏤\u20E1\u20DD\uABED',
+              ], rng);
+        final body = [
+          for (final g in splitGraphemes(name))
+            glyphFor(g, boldItalic: true),
+        ].join();
+        final tail = isExact
+            ? '꧊‹'
+            : _pick(const ['꧊‹', '꧊', '‹', '᪲‹', '࿐‹'], rng);
+        return '⸨$bridge$e1\uABED$body$tail$e2⸩';
+
+      case BlueprintPreset.signatureArrow:
+        final e1 = isExact
+            ? '🌱'
+            : _pick(BlueprintPools.signatureLeadEmojis, rng);
+        final e2 = isExact
+            ? '🖤'
+            : _pick(BlueprintPools.signatureMidEmojis, rng);
+        final e3 = isExact
+            ? '🚬'
+            : _pick(BlueprintPools.signatureTailEmojis, rng);
+        final lead = useMarks
+            ? '⦁⎯\uABED\u0353\u20EE\u20EE\u20E9'
+            : '⦁⎯';
+        final mid = useMarks ? '\uABED⏤∴\uABED\u20DD' : '⏤∴';
+        final tail = useMarks ? '\uABED\u0353\u20E9⍣࿎' : '⍣࿎';
+        final end = useMarks ? '⎯\u20EA⦁' : '⎯⦁';
+        final body = kineticBold(name, heavy: true);
+        return '$lead$e1$mid$e2\uABED$body$tail$e3$end';
+
+      case BlueprintPreset.wingedHalo:
+        final e1 = isExact
+            ? '🪽'
+            : _pick(BlueprintPools.signatureLeadEmojis, rng);
+        final e2 = isExact
+            ? '💜'
+            : _pick(BlueprintPools.signatureMidEmojis, rng);
+        final lead = useMarks ? '⦁⎯\uABED\u0353\u20EE' : '⦁⎯';
+        final mid = useMarks ? '\uABED⏤∴\uABED\u20DD' : '⏤∴';
+        final tail = useMarks ? '\uABED\u20E9⍣' : '⍣';
+        final body = kineticBold(name, heavy: false);
+        return '$lead$e1$mid$body$tail$e2⎯⦁';
+
+      default:
+        return name;
+    }
+  }
+
   /// Composes one intentional 7-layer design using [preset] and [family].
   static String compose({
     required List<String> words,
@@ -374,6 +574,17 @@ abstract final class NameBlueprintEngine {
     final tag = BlueprintPools.toFloatingTag(tagRaw, spaced: rng.nextBool());
 
     switch (preset) {
+      case BlueprintPreset.ribbonButterfly:
+      case BlueprintPreset.signatureArrow:
+      case BlueprintPreset.wingedHalo:
+        return composeSignature(
+          full,
+          preset,
+          rng: rng,
+          useMarks: useMarks,
+          advancedUnicode: advancedUnicode,
+        );
+
       case BlueprintPreset.doubleRailBanner:
         final railGlyph = megaDecorative ? _pick(railPool, rng) : '⎯';
         final rail = '$railGlyph${useMarks ? '\u0305\u0332' : ''}';
@@ -388,7 +599,8 @@ abstract final class NameBlueprintEngine {
           doubleRail: true,
         );
         final emoji = _pick(BlueprintPools.emojiAnchors, rng);
-        return '$anchorL$rail$leadTag$body$rail$emoji$anchorR';
+        final ornate = useMarks && rng.nextBool() ? '\uABED\u20DD' : '';
+        return '$anchorL$rail$ornate$leadTag$body$rail$emoji$anchorR';
 
       case BlueprintPreset.heroBoxed:
         final lead = '${_pick(railPool, rng)}⎯';
@@ -409,12 +621,20 @@ abstract final class NameBlueprintEngine {
 
       case BlueprintPreset.arrowPierced:
         final railL = useMarks
-            ? '⎯${_pick(BlueprintPools.underlines, rng)}${_pick(BlueprintPools.pierceMarks, rng)}'
+            ? _pick(const [
+                '⎯\uABED\u0353\u20EE\u20E9',
+                '⎯\uABED\u0353\u20EE',
+                '──\u0362\u20DC⎼⎼\u20E1\u20DD\uABED',
+              ], rng)
             : '⎯⎯';
         final tail = useMarks
-            ? '⎯${_pick(BlueprintPools.pierceMarks, rng)}$anchorR'
+            ? _pick(const [
+                '\uABED\u20E9⍣࿎⎯\u20EA⦁',
+                '\uABED\u0353\u20E9⍣⎯\u20EA$anchorR',
+                '⎯\u20EA$anchorR',
+              ], rng)
             : '⎯$anchorR';
-        final hook = _pick(BlueprintPools.emojiAnchors, rng);
+        final hook = _pick(BlueprintPools.signatureLeadEmojis, rng);
         final body = _composeCore(
           full,
           family: family,
@@ -424,7 +644,12 @@ abstract final class NameBlueprintEngine {
           advancedUnicode: advancedUnicode,
           arrowPierce: true,
         );
-        final mid = _pick(const ['⏤', '⎯', '∴', '⍣', '࿎'], rng);
+        final mid = _pick(
+          useMarks
+              ? const ['\uABED⏤∴\uABED\u20DD', '\uABED⏤∴', '⏤', '∴', '⍣']
+              : const ['⏤', '⎯', '∴', '⍣', '࿎'],
+          rng,
+        );
         return '$anchorL$railL$hook$mid$body$tail';
 
       case BlueprintPreset.floatingTagPair:
@@ -521,10 +746,69 @@ abstract final class NameBlueprintEngine {
         ? [onlyFamily]
         : const [
             LookalikeFamily.boldMathGreek,
+            LookalikeFamily.boldItalic,
+            LookalikeFamily.boldSerif,
             LookalikeFamily.softMixedCase,
             LookalikeFamily.smallCapsSuper,
             LookalikeFamily.gothicHybrid,
           ];
+
+    // Seed the exact handcrafted reference signatures first so users always
+    // get their flagship Ribbon Butterfly / Signature Arrow / Winged Halo
+    // designs right at the top of Pro Bio (and when selecting that preset).
+    final exactPresets = onlyPreset != null
+        ? [if (onlyPreset.isSignature) onlyPreset]
+        : const [
+            BlueprintPreset.ribbonButterfly,
+            BlueprintPreset.signatureArrow,
+            BlueprintPreset.wingedHalo,
+          ];
+    for (final preset in exactPresets) {
+      if (designs.length >= target) break;
+      final exact = composeSignature(
+        cleaned,
+        preset,
+        useMarks: useMarks,
+        advancedUnicode: false,
+      );
+      if (exact.isNotEmpty && seen.add(exact)) {
+        designs.add(
+          GeneratedDesign(
+            text: exact,
+            themeId: 'pro_hard',
+            fontIds: [
+              preset == BlueprintPreset.ribbonButterfly
+                  ? 'bold_italic'
+                  : 'bold',
+            ],
+            markCodePoints: useMarks
+                ? (exact.runes
+                    .where((cp) =>
+                        cp == 0xABED ||
+                        cp == 0x0353 ||
+                        cp == 0x033D ||
+                        cp == 0x0362 ||
+                        cp == 0x20DC ||
+                        cp == 0x20DD ||
+                        cp == 0x20E1 ||
+                        cp == 0x20E9 ||
+                        cp == 0x20EA ||
+                        cp == 0x20EE)
+                    .toSet()
+                    .toList()
+                  ..sort())
+                : const [],
+            warnings: [
+              CompatibilityWarning(
+                WarningLevel.caution,
+                '${preset.label} · Signature preset. Tap Details for native '
+                'Android preview; rendering varies across apps.',
+              ),
+            ],
+          ),
+        );
+      }
+    }
 
     var attempts = 0;
     var cursor = 0;
@@ -560,6 +844,10 @@ abstract final class NameBlueprintEngine {
                       cp == 0x0332 ||
                       cp == 0x0333 ||
                       cp == 0x0305 ||
+                      cp == 0x0362 ||
+                      cp == 0x20DC ||
+                      cp == 0x20DD ||
+                      cp == 0x20E1 ||
                       cp == 0x20EA ||
                       cp == 0x20EE ||
                       cp == 0x20EF ||

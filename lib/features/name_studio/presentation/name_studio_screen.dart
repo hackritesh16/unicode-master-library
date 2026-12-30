@@ -69,6 +69,7 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
   bool _proMegaDecorative = false;
   bool _normalMegaDecorative = false;
   bool _customizeExpanded = false;
+  bool _optionsExpanded = false;
   BlueprintPreset? _proPreset;
   LookalikeFamily? _proFamily;
   bool _nativeCardPreview = false;
@@ -534,11 +535,17 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                       );
                     }
                     final design = _results[index];
+                    final isSignatureCard =
+                        _styleMode == NameStudioMode.proBio &&
+                            design.warnings.any(
+                              (w) => w.message.contains('Signature preset'),
+                            );
                     return DesignCard(
                       text: design.text,
                       caption: designCaption(design),
                       hasCaution: design.hasCautions,
                       useNativeText: _nativeCardPreview,
+                      isFeatured: isSignatureCard,
                       isFavorite: _favoriteTexts.contains(design.text),
                       onCopy: () => _copy(design.text, _designKind),
                       onFavorite: () =>
@@ -708,12 +715,285 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
         const SizedBox(height: 14),
       ];
 
+  String _optionsSummary(DesignTheme? theme, int ffSlots) {
+    switch (_styleMode) {
+      case NameStudioMode.normal:
+        return '${theme?.label ?? 'All themes'} · $_count designs';
+      case NameStudioMode.proBio:
+        final presetLabel = _proPreset?.label ?? 'All presets';
+        return '$presetLabel · $_count designs';
+      case NameStudioMode.freeFire:
+        final limit = _ffStrictLimit ? '$ffSlots/$freeFireMaxSlots' : 'Long';
+        return '${_ffStyle.label} · ${_ffLetterStyle.label} · $limit';
+    }
+  }
+
+  Widget _signatureQuickStrip(BuildContext context) {
+    final previews = BlueprintPools.signaturePreviews(_controller.text);
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          title: 'SIGNATURE PRESETS',
+          accentColor: AppAccents.violet,
+          trailing: Text(
+            'Tap to apply',
+            style: TextStyle(
+              fontSize: 11,
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 76,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            primary: false,
+            itemCount: previews.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final item = previews[index];
+              final selected = _styleMode == NameStudioMode.proBio &&
+                  _proPreset == item.preset;
+              return SizedBox(
+                width: 224,
+                child: Material(
+                  color: selected
+                      ? scheme.primary.withValues(alpha: isDark ? 0.24 : 0.12)
+                      : (isDark
+                          ? const Color(0xC2141626)
+                          : const Color(0xF5FFFFFF)),
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    key: Key('sig-preset-${item.preset.name}'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      setState(() {
+                        _styleMode = NameStudioMode.proBio;
+                        _proPreset = item.preset;
+                        _mode = 0;
+                      });
+                      _generate(applySmartIntent: false);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: selected
+                              ? scheme.primary
+                              : (isDark
+                                  ? const Color(0x2BFFFFFF)
+                                  : const Color(0xB8CBD5E1)),
+                          width: selected ? 1.4 : 0.9,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  item.preset.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: selected
+                                        ? (isDark
+                                            ? Colors.white
+                                            : scheme.primary)
+                                        : scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                              if (selected)
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 14,
+                                  color: scheme.primary,
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          UnicodeRichText(
+                            text: item.preview,
+                            fontSize: 14,
+                            height: 1.25,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            color: scheme.onSurface,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _studioAccordionCard({
+    required BuildContext context,
+    required Key cardKey,
+    required Key toggleKey,
+    required bool expanded,
+    required VoidCallback onToggle,
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    List<Widget> badges = const [],
+    required Widget child,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      key: cardKey,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xC2141626) : const Color(0xEBFFFFFF),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+        border: Border.all(
+          color: expanded
+              ? scheme.primary.withValues(alpha: isDark ? 0.5 : 0.38)
+              : (isDark
+                  ? const Color(0x2BFFFFFF)
+                  : const Color(0xB8CBD5E1)),
+          width: expanded ? 1.1 : 0.9,
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            InkWell(
+              key: toggleKey,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+              onTap: onToggle,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    IconBadge(
+                      icon: icon,
+                      color: iconColor,
+                      size: 34,
+                      iconSize: 17,
+                      radius: 10,
+                    ),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                              ),
+                              if (badges.isNotEmpty) ...[
+                                const SizedBox(width: 6),
+                                ...badges,
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    AnimatedRotation(
+                      turns: expanded ? 0.5 : 0.0,
+                      duration: AppMotion.standard,
+                      curve: AppMotion.easeOut,
+                      child: Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: expanded
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: AppMotion.standard,
+              curve: AppMotion.easeOut,
+              alignment: Alignment.topCenter,
+              child: expanded
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                          child: child,
+                        ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> _designControls(BuildContext context, bool nameChanged) {
     final theme = _themeId == null ? null : DesignThemes.byId(_themeId!);
     final ffSlots = freeFireSlotCount(_controller.text.trim());
+    final advActive = switch (_styleMode) {
+      NameStudioMode.normal => _normalAdvancedUnicode,
+      NameStudioMode.proBio => _proAdvancedUnicode,
+      NameStudioMode.freeFire => _ffAdvancedUnicode,
+    };
+    final megaActive = switch (_styleMode) {
+      NameStudioMode.normal => _normalMegaDecorative,
+      NameStudioMode.proBio => _proMegaDecorative,
+      NameStudioMode.freeFire => _ffMegaDecorative,
+    };
+
     return [
-      Text('STYLE MODE', style: _sectionStyle(context)),
-      const SizedBox(height: 8),
+      _signatureQuickStrip(context),
+      const SizedBox(height: 12),
       SegmentedButton<NameStudioMode>(
         segments: const [
           ButtonSegment(
@@ -732,17 +1012,85 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
         selected: {_styleMode},
         onSelectionChanged: (selection) => _setStyleMode(selection.first),
       ),
-      const SizedBox(height: 12),
-      if (_styleMode == NameStudioMode.proBio) ...[
-        GlassSurface(
-          blurEnabled: false,
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+      const SizedBox(height: 10),
+      // Primary generate button stays right above the fold in compact mode.
+      Row(
+        children: [
+          Expanded(
+            child: GlassButton(
+              label: 'Generate $_count designs',
+              icon: Icons.auto_awesome_rounded,
+              filled: true,
+              onPressed: _generate,
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            height: 44,
+            child: OutlinedButton(
+              onPressed: () => setState(() => _optionsExpanded = !_optionsExpanded),
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.tune_rounded, size: 17),
+                  const SizedBox(width: 4),
+                  AnimatedRotation(
+                    turns: _optionsExpanded ? 0.5 : 0.0,
+                    duration: AppMotion.standard,
+                    curve: AppMotion.easeOut,
+                    child: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      if (nameChanged)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            'The name changed. Tap Generate to update the designs.',
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 11.5,
+            ),
+          ),
+        ),
+      const SizedBox(height: 10),
+      _studioAccordionCard(
+        context: context,
+        cardKey: const Key('studio-options-card'),
+        toggleKey: const Key('studio-options-toggle'),
+        expanded: _optionsExpanded,
+        onToggle: () => setState(() => _optionsExpanded = !_optionsExpanded),
+        icon: Icons.tune_rounded,
+        iconColor: AppAccents.cyan,
+        title: 'Options & Presets',
+        subtitle: _optionsSummary(theme, ffSlots),
+        badges: [
+          if (advActive)
+            const StatusPill(label: 'ADV', color: AppAccents.violet),
+          if (megaActive) ...[
+            const SizedBox(width: 4),
+            const StatusPill(label: 'MEGA', color: AppAccents.cyan),
+          ],
+          if (_nativeCardPreview) ...[
+            const SizedBox(width: 4),
+            const StatusPill(label: 'NAT', color: AppAccents.emerald),
+          ],
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_styleMode == NameStudioMode.proBio) ...[
               Text(
-                '7-layer blueprint engine: matched lookalike families, '
-                'junction marks, double-rail banners & floating tags.',
+                '7-layer blueprint engine + your 3 handcrafted signature '
+                'presets (Ribbon Butterfly, Signature Arrow, Winged Halo).',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 12,
@@ -763,6 +1111,9 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                   ),
                   for (final preset in BlueprintPreset.values)
                     ChoiceChip(
+                      avatar: preset.isSignature
+                          ? const Icon(Icons.star_rounded, size: 14)
+                          : null,
                       label: Text(preset.label),
                       selected: _proPreset == preset,
                       onSelected: (_) {
@@ -787,6 +1138,8 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                   ),
                   for (final fam in const [
                     LookalikeFamily.boldMathGreek,
+                    LookalikeFamily.boldItalic,
+                    LookalikeFamily.boldSerif,
                     LookalikeFamily.softMixedCase,
                     LookalikeFamily.smallCapsSuper,
                     LookalikeFamily.gothicHybrid,
@@ -881,39 +1234,21 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                 value: _nativeCardPreview,
                 onChanged: (v) => setState(() => _nativeCardPreview = v),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-      ] else if (_styleMode == NameStudioMode.freeFire) ...[
-        GlassSurface(
-          blurEnabled: false,
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+            ] else if (_styleMode == NameStudioMode.freeFire) ...[
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
                 children: [
-                  Expanded(
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      children: [
-                        StatusPill(
-                          label: _ffStrictLimit
-                              ? 'Free Fire limit: $ffSlots / $freeFireMaxSlots slots'
-                              : 'Extended FF / Clan Bio ($ffSlots slots typed)',
-                          color: (!_ffStrictLimit ||
-                                  ffSlots <= freeFireMaxSlots)
-                              ? AppAccents.emerald
-                              : Theme.of(context).colorScheme.error,
-                          icon: (!_ffStrictLimit ||
-                                  ffSlots <= freeFireMaxSlots)
-                              ? Icons.check_circle_rounded
-                              : Icons.warning_amber_rounded,
-                        ),
-                      ],
-                    ),
+                  StatusPill(
+                    label: _ffStrictLimit
+                        ? 'Free Fire limit: $ffSlots / $freeFireMaxSlots slots'
+                        : 'Extended FF / Clan Bio ($ffSlots slots typed)',
+                    color: (!_ffStrictLimit || ffSlots <= freeFireMaxSlots)
+                        ? AppAccents.emerald
+                        : Theme.of(context).colorScheme.error,
+                    icon: (!_ffStrictLimit || ffSlots <= freeFireMaxSlots)
+                        ? Icons.check_circle_rounded
+                        : Icons.warning_amber_rounded,
                   ),
                 ],
               ),
@@ -1075,51 +1410,42 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                   label: const Text('Customize letter-by-letter'),
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-      ] else ...[
-        Text('THEME', style: _sectionStyle(context)),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 42,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            primary: false,
-            itemCount: DesignThemes.all.length + 1,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return ChoiceChip(
-                  label: const Text('All themes'),
-                  selected: _themeId == null,
-                  onSelected: (_) => setState(() => _themeId = null),
-                );
-              }
-              final item = DesignThemes.all[index - 1];
-              return ChoiceChip(
-                label: Text(item.label),
-                selected: _themeId == item.id,
-                onSelected: (_) => setState(() => _themeId = item.id),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          theme?.blurb ?? 'A mix of every theme',
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: 10),
-        GlassSurface(
-          blurEnabled: false,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Column(
-            children: [
+            ] else ...[
+              Text('THEME', style: _sectionStyle(context)),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 40,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  primary: false,
+                  itemCount: DesignThemes.all.length + 1,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return ChoiceChip(
+                        label: const Text('All themes'),
+                        selected: _themeId == null,
+                        onSelected: (_) => setState(() => _themeId = null),
+                      );
+                    }
+                    final item = DesignThemes.all[index - 1];
+                    return ChoiceChip(
+                      label: Text(item.label),
+                      selected: _themeId == item.id,
+                      onSelected: (_) => setState(() => _themeId = item.id),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                theme?.blurb ?? 'A mix of every theme',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 6),
               SwitchListTile(
                 key: const Key('normal-advanced-unicode-switch'),
                 contentPadding: EdgeInsets.zero,
@@ -1174,136 +1500,47 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                   label: const Text('Customize letter-by-letter'),
                 ),
               ),
-              const SizedBox(height: 8),
             ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Container(
-          key: const Key('customize-decoration-card'),
-          decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xC2141626)
-                : const Color(0xEBFFFFFF),
-            borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-            border: Border.all(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0x2BFFFFFF)
-                  : const Color(0xB8CBD5E1),
-              width: 0.9,
-            ),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                InkWell(
-                  key: const Key('customize-decoration-toggle'),
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () =>
-                      setState(() => _customizeExpanded = !_customizeExpanded),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    child: Row(
-                      children: [
-                        const IconBadge(
-                          icon: Icons.auto_fix_high_rounded,
-                          color: AppAccents.violet,
-                          size: 36,
-                          iconSize: 18,
-                          radius: 10,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Customize decoration',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Fonts, emoji, marks, intensity',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        AnimatedRotation(
-                          turns: _customizeExpanded ? 0.5 : 0.0,
-                          duration: AppMotion.standard,
-                          curve: AppMotion.easeOut,
-                          child: const Icon(Icons.keyboard_arrow_down_rounded),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (_customizeExpanded) ...[
-                  const Divider(height: 1),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: _customizeChildren(context),
-                    ),
-                  ),
+            const SizedBox(height: 12),
+            Text('NUMBER OF DESIGNS', style: _sectionStyle(context)),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(value: 20, label: Text('20')),
+                  ButtonSegment(value: 50, label: Text('50')),
+                  ButtonSegment(value: 100, label: Text('100')),
                 ],
-              ],
+                selected: {_count},
+                onSelectionChanged: (selection) =>
+                    setState(() => _count = selection.first),
+              ),
             ),
+          ],
+        ),
+      ),
+      if (_styleMode == NameStudioMode.normal) ...[
+        const SizedBox(height: 8),
+        _studioAccordionCard(
+          context: context,
+          cardKey: const Key('customize-decoration-card'),
+          toggleKey: const Key('customize-decoration-toggle'),
+          expanded: _customizeExpanded,
+          onToggle: () =>
+              setState(() => _customizeExpanded = !_customizeExpanded),
+          icon: Icons.auto_fix_high_rounded,
+          iconColor: AppAccents.violet,
+          title: 'Customize decoration',
+          subtitle: 'Fonts, emoji, marks, intensity',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: _customizeChildren(context),
           ),
         ),
-        const SizedBox(height: 14),
       ],
-      Text('NUMBER OF DESIGNS', style: _sectionStyle(context)),
-      const SizedBox(height: 8),
-      SegmentedButton<int>(
-        segments: const [
-          ButtonSegment(value: 20, label: Text('20')),
-          ButtonSegment(value: 50, label: Text('50')),
-          ButtonSegment(value: 100, label: Text('100')),
-        ],
-        selected: {_count},
-        onSelectionChanged: (selection) =>
-            setState(() => _count = selection.first),
-      ),
       const SizedBox(height: 14),
-      SizedBox(
-        width: double.infinity,
-        child: GlassButton(
-          label: 'Generate $_count designs',
-          icon: Icons.auto_awesome_rounded,
-          filled: true,
-          onPressed: _generate,
-        ),
-      ),
-      if (nameChanged)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            'The name changed. Tap Generate to update the designs.',
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 12,
-            ),
-          ),
-        ),
-      const SizedBox(height: 16),
     ];
   }
 

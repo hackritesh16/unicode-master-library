@@ -27,6 +27,7 @@ class DesignCard extends StatelessWidget {
     this.onAddToCollection,
     this.hasCaution = false,
     this.useNativeText = false,
+    this.isFeatured = false,
   });
 
   final String text;
@@ -34,6 +35,7 @@ class DesignCard extends StatelessWidget {
   final bool isFavorite;
   final bool hasCaution;
   final bool useNativeText;
+  final bool isFeatured;
   final VoidCallback onCopy;
   final VoidCallback onFavorite;
   final VoidCallback? onDetails;
@@ -45,12 +47,17 @@ class DesignCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final secondary = scheme.onSurfaceVariant;
     final stageBg = isDark ? const Color(0x55080912) : const Color(0xFFF3F5FC);
-    final hairline = isDark ? const Color(0x1CFFFFFF) : const Color(0xFFE2E8F0);
+    final hairline = isFeatured
+        ? scheme.primary.withValues(alpha: isDark ? 0.34 : 0.25)
+        : (isDark ? const Color(0x1CFFFFFF) : const Color(0xFFE2E8F0));
 
     return GlassSurface(
       blurEnabled: false,
       padding: EdgeInsets.zero,
       radius: AppSpacing.radiusCard,
+      borderColor: isFeatured
+          ? scheme.primary.withValues(alpha: isDark ? 0.55 : 0.45)
+          : null,
       child: InkWell(
         onTap: onCopy,
         borderRadius: BorderRadius.circular(AppSpacing.radiusCard),

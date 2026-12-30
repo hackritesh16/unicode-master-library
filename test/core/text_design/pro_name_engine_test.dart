@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unicode_master_library/core/text_design/name_blueprint.dart';
 import 'package:unicode_master_library/core/text_design/pro_name_engine.dart';
 
 void main() {
@@ -121,5 +122,36 @@ void main() {
         expect(d.text.contains(' '), isFalse, reason: '${ls.name}: ${d.text}');
       }
     }
+  });
+
+  test('signature presets match handcrafted Ribbon Butterfly, Arrow & Halo styles', () {
+    final ribbon = NameBlueprintEngine.composeSignature(
+      'Sefali',
+      BlueprintPreset.ribbonButterfly,
+    );
+    expect(ribbon, '⸨᛫──\u0362\u20DC\u20DC⎼⎼⎼\u20E1\u20DD\uABED🎀\uABED𝑺𝒆𝒇𝒂𝒍𝒊꧊‹🦋⸩');
+
+    final arrow = NameBlueprintEngine.composeSignature(
+      'Ritesh',
+      BlueprintPreset.signatureArrow,
+    );
+    expect(
+      arrow,
+      startsWith('⦁⎯\uABED\u0353\u20EE\u20EE\u20E9🌱\uABED⏤∴\uABED\u20DD🖤\uABED'),
+    );
+    expect(arrow, endsWith('\uABED\u0353\u20E9⍣࿎🚬⎯\u20EA⦁'));
+    expect(arrow, contains('ĭ\u033D\uABED'));
+
+    final halo = NameBlueprintEngine.composeSignature(
+      'Mihir',
+      BlueprintPreset.wingedHalo,
+    );
+    expect(halo, startsWith('⦁⎯\uABED\u0353\u20EE🪽\uABED⏤∴\uABED\u20DD'));
+    expect(halo, endsWith('\uABED\u20E9⍣💜⎯⦁'));
+
+    final batch = ProNameEngine.generateProBio('Sefali', count: 20, seed: 7);
+    expect(batch.designs.first.text, ribbon);
+    expect(batch.designs.length, 20);
+    expect(batch.designs.map((d) => d.text).toSet().length, 20);
   });
 }
