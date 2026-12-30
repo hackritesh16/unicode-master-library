@@ -24,6 +24,7 @@ class DesignCard extends StatelessWidget {
     required this.onFavorite,
     super.key,
     this.onDetails,
+    this.onAddToCollection,
     this.hasCaution = false,
     this.useNativeText = false,
   });
@@ -36,6 +37,7 @@ class DesignCard extends StatelessWidget {
   final VoidCallback onCopy;
   final VoidCallback onFavorite;
   final VoidCallback? onDetails;
+  final VoidCallback? onAddToCollection;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +116,14 @@ class DesignCard extends StatelessWidget {
                       color: isFavorite ? Colors.pinkAccent : null,
                     ),
                   ),
+                  if (onAddToCollection != null)
+                    IconButton(
+                      tooltip: 'Add to collection',
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 20,
+                      onPressed: onAddToCollection,
+                      icon: const Icon(Icons.playlist_add_rounded),
+                    ),
                   if (onDetails != null)
                     IconButton(
                       tooltip: 'Details',
@@ -142,7 +152,7 @@ String designCaption(GeneratedDesign design) {
 }
 
 /// Result of the details sheet.
-enum DesignAction { copy, copyCodePoints, share }
+enum DesignAction { copy, copyCodePoints, share, addToCollection }
 
 /// Shows code points, compatibility advice and actions for [design].
 Future<DesignAction?> showDesignDetails(
@@ -213,6 +223,16 @@ Future<DesignAction?> showDesignDetails(
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(sheetContext)
+                      .pop(DesignAction.addToCollection),
+                  icon: const Icon(Icons.playlist_add_rounded, size: 18),
+                  label: const Text('Add to collection'),
+                ),
               ),
               const SizedBox(height: 22),
               Text(

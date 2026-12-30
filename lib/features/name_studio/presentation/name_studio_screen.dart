@@ -23,6 +23,7 @@ import '../../../services/export_formats.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../services/share_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
+import '../../symbols/presentation/add_to_collection_sheet.dart';
 import 'design_card.dart';
 import 'letter_designer_sheet.dart';
 
@@ -363,6 +364,8 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
         }
       case DesignAction.share:
         await _guarded(() => ShareService.shareText(design.text));
+      case DesignAction.addToCollection:
+        await showAddToCollectionSheet(context, value: design.text);
     }
   }
 
@@ -518,6 +521,8 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                         onCopy: () => _copy(style.text, _styleKind),
                         onFavorite: () =>
                             _toggleFavorite(style.text, _styleKind),
+                        onAddToCollection: () =>
+                            showAddToCollectionSheet(context, value: style.text),
                       );
                     }
                     final design = _results[index];
@@ -530,6 +535,8 @@ class _NameStudioScreenState extends ConsumerState<NameStudioScreen> {
                       onCopy: () => _copy(design.text, _designKind),
                       onFavorite: () =>
                           _toggleFavorite(design.text, _designKind),
+                      onAddToCollection: () =>
+                          showAddToCollectionSheet(context, value: design.text),
                       onDetails: () => _showDetails(design),
                     );
                   },

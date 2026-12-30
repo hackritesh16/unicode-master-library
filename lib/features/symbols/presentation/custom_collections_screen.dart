@@ -322,12 +322,19 @@ class _CustomCollectionsScreenState
                               runSpacing: AppSpacing.sm,
                               children: collection.items.map((item) {
                                 return InputChip(
-                                  label: Text(
-                                    item,
-                                    style: unicodeTextStyle(
-                                      fontSize: 18,
-                                      color: colorScheme.onSurface,
-                                      fallback: fallbackForCluster(item),
+                                  label: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 260,
+                                    ),
+                                    child: Text(
+                                      item,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: unicodeTextStyle(
+                                        fontSize: 18,
+                                        color: colorScheme.onSurface,
+                                        fallback: fallbackForCluster(item),
+                                      ),
                                     ),
                                   ),
                                   onPressed: () => _copy(item, strings),

@@ -10,6 +10,7 @@ import '../../../providers/app_settings_provider.dart';
 import '../../../services/library_storage_service.dart';
 import '../../../services/share_service.dart';
 import '../../../shared/widgets/glass_widgets.dart';
+import '../../symbols/presentation/add_to_collection_sheet.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -250,6 +251,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                   onSelected: (action) {
                                     if (action == 'copy') _copy(entry, strings);
                                     if (action == 'share') _share(entry);
+                                    if (action == 'collection') {
+                                      showAddToCollectionSheet(
+                                        context,
+                                        value: entry.content,
+                                      );
+                                    }
                                     if (action == 'edit') {
                                       _editFavorite(entry, strings);
                                     }
@@ -266,6 +273,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                                     PopupMenuItem(
                                       value: 'share',
                                       child: Text(strings.share),
+                                    ),
+                                    PopupMenuItem(
+                                      value: 'collection',
+                                      child: Text(strings.addToCollection),
                                     ),
                                     if (_tab == 0) ...[
                                       PopupMenuItem(

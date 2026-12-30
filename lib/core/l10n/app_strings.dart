@@ -98,6 +98,8 @@ class AppStrings {
   String get clearSearch => _pick('Clear search', 'खोज साफ करें');
   String get copy => _pick('Copy', 'कॉपी');
   String get share => _pick('Share', 'शेयर');
+  String get addToCollection =>
+      _pick('Add to collection', 'कलेक्शन में जोड़ें');
   String get edit => _pick('Edit', 'संपादित करें');
   String get duplicate => _pick('Duplicate', 'डुप्लिकेट');
   String get remove => _pick('Remove', 'हटाएं');
