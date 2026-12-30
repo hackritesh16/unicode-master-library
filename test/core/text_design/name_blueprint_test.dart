@@ -58,4 +58,46 @@ void main() {
     expect(twins.first, 'S');
     expect(twins.length, greaterThan(15));
   });
+
+  test('tutorial banner helpers produce stacked mini-letters and dashed tags', () {
+    expect(
+      BlueprintPools.toDashedFloatingTag('cute'),
+      '─\u0368─\u0367─\u036D─\u0364─',
+    );
+    final stacked = BlueprintPools.stackAbove('MERI', 'meri');
+    expect(stacked, contains('\u036B'));
+    expect(stacked, contains('\u0364'));
+    expect(stacked, contains('\u036C'));
+    expect(stacked, contains('\u0365'));
+    expect(stacked, endsWith('\u20EF'));
+
+    final star = NameBlueprintEngine.composeTutorialBanner(
+      'Ritesh',
+      BlueprintPreset.starBoxedRail,
+    );
+    expect(star, startsWith('★──\u20DB'));
+    expect(star, contains('\u20DE\u20EA\u20DD'));
+
+    final dash = NameBlueprintEngine.composeTutorialBanner(
+      'RAVI',
+      BlueprintPreset.floatingDashTag,
+    );
+    expect(dash, contains('─\u0368─\u0367─\u036D─\u0364─'));
+    expect(dash, contains('◯‼️'));
+
+    final quoted = NameBlueprintEngine.composeTutorialBanner(
+      'PAGLU',
+      BlueprintPreset.quotedArrowJet,
+    );
+    expect(quoted, startsWith('★⎯\u033D\u0353→"'));
+    expect(quoted, endsWith('←•\u20EF'));
+
+    final top = NameBlueprintEngine.composeTutorialBanner(
+      'MERI JANNAT',
+      BlueprintPreset.stackedTopBanner,
+    );
+    expect(top, contains('《'));
+    expect(top, contains('❥'));
+    expect(top, contains('》'));
+  });
 }
